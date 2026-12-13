@@ -1278,70 +1278,6 @@ function openRecap(){
   try{localStorage.setItem("marc5us_recap2026_seen","1")}catch(e){}
   r.classList.add("on");rcMusicOn();rcShow(0);
 }
-/* ---------- Übungsblatt mit KI ---------- */
-const EX_URL="https://marc5us-schule.netlify.app/.netlify/functions/generate-exercises";
-let exData=null;
-function exShare(blob,name){
-  const file=new File([blob],name,{type:"application/pdf"});
-  if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title:name.replace(".pdf","")}).catch(()=>{});
-  const url=URL.createObjectURL(blob);const a=document.createElement("a");
-  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),30000);
-}
-A.exercise=()=>{
-  const names=subs().map(([,s])=>s.name).filter(Boolean);
-  const opts=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>Allgemein</option>";
-  open(()=>sheet(hdr("Übungsblatt erstellen","Aufgaben und Lösungen per KI")+`
-    <label class="exL">Fach</label><select id="exF">${opts}</select>
-    <label class="exL">Thema</label><input id="exT" placeholder="z. B. Bruchrechnung">
-    <label class="exL">Klassenstufe</label><input id="exG" placeholder="z. B. 7">
-    <label class="exL">Anzahl Aufgaben</label><select id="exN"><option>3</option><option selected>5</option><option>8</option></select>
-    <label class="exL">Schwierigkeit</label><select id="exD"><option>leicht</option><option selected>mittel</option><option>schwer</option></select>
-    <div id="exS" class="sub" style="margin:12px 0;min-height:1.2em"></div>
-    <div class="row" style="margin-top:8px"><button class="btn w" data-a="exGen">Erstellen</button><button class="btn w sec" data-a="close">Zurück</button></div>`));
-};
-A.exGen=async()=>{
-  const v=id=>document.getElementById(id).value.trim();
-  const st=document.getElementById("exS");
-  const topic=v("exT");
-  if(!topic){st.textContent="Bitte ein Thema eingeben.";return}
-  if(!user){st.textContent="Bitte zuerst anmelden.";return}
-  st.textContent="Aufgaben werden erstellt … das dauert etwa eine Minute.";
-  try{
-    const tok=await user.getIdToken();
-    const r=await fetch(EX_URL,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+tok},
-      body:JSON.stringify({subject:v("exF"),topic,grade:v("exG"),count:+v("exN"),level:v("exD")})});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.tasks)throw new Error(j.error||"Fehler beim Erstellen");
-    exData={...j,subject:v("exF"),grade:v("exG"),level:v("exD")};
-    open(()=>sheet(hdr(esc(exData.title||topic),esc(exData.subject)+(exData.grade?" · Klasse "+esc(exData.grade):""))+
-      exData.tasks.map(t=>`<div class="xev" style="text-align:left;margin-bottom:10px"><b>Aufgabe ${t.nr}</b><br><span>${esc(t.text)}</span></div>`).join("")+
-      `<div class="row" style="margin-top:14px"><button class="btn w" data-a="exPdf">PDF mit Lösungen speichern / teilen</button><button class="btn w sec" data-a="exercise">Neues Blatt</button></div>`));
-  }catch(e){st.textContent=e.message||"Fehler beim Erstellen."}
-};
-A.exPdf=async()=>{
-  if(!exData)return;
-  try{
-    const JsPDF=await loadJsPdf();
-    const doc=new JsPDF({unit:"mm",format:"a4"});
-    const M=20,maxW=210-2*M,H=297;let y=M;
-    const need=h=>{if(y+h>H-M){doc.addPage();y=M}};
-    const para=(txt,size,bold,color,gap=0)=>{
-      doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(size);doc.setTextColor(...color);
-      const lh=size*0.5;
-      doc.splitTextToSize(String(txt||""),maxW).forEach(l=>{need(lh);doc.text(l,M,y);y+=lh});
-      y+=gap;
-    };
-    const dark=[11,31,58],blue=[21,101,224],grey=[90,110,140];
-    para(exData.title||"Übungsblatt",18,true,blue,2);
-    para([exData.subject,exData.grade?"Klasse "+exData.grade:"",exData.level].filter(Boolean).join(" · "),10,false,grey,6);
-    exData.tasks.forEach(t=>{para("Aufgabe "+t.nr,12,true,dark,1);para(t.text,11,false,dark,5)});
-    doc.addPage();y=M;
-    para("Lösungen",18,true,blue,6);
-    (exData.solutions||[]).forEach(t=>{para("Aufgabe "+t.nr,12,true,dark,1);para(t.text,11,false,dark,5)});
-    exShare(doc.output("blob"),((exData.title||"Uebungsblatt").replace(/[^\w\- äöüÄÖÜß]/g,"")||"Uebungsblatt")+".pdf");
-  }catch(e){toast("PDF konnte nicht erstellt werden")}
-};
 let rcPopShown=false;
 function recapPrompt(){
   if(lock||view!=="home"||rcPopShown||localStorage.getItem("marc5us_recap2026_seen"))return;
@@ -1711,6 +1647,70 @@ A.saveev=()=>{
   if(src&&((src==="test")!==isTest))ops.push(remove(P((src==="test"?"tests/":"events/")+id)));
   ops.push(set(P((isTest?"tests/":"events/")+id),data));
   Promise.all(ops).then(()=>{A.calback();toast("Gespeichert")}).catch(fail);
+};
+/* ---------- Übungsblatt mit KI ---------- */
+const EX_URL="https://marc5us-schule.netlify.app/.netlify/functions/generate-exercises";
+let exData=null;
+function exShare(blob,name){
+  const file=new File([blob],name,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title:name.replace(".pdf","")}).catch(()=>{});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+A.exercise=()=>{
+  const names=subs().map(([,s])=>s.name).filter(Boolean);
+  const opts=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(""):"<option>Allgemein</option>";
+  open(()=>sheet(hdr("Übungsblatt erstellen","Aufgaben und Lösungen per KI")+`
+    <label class="exL">Fach</label><select id="exF">${opts}</select>
+    <label class="exL">Thema</label><input id="exT" placeholder="z. B. Bruchrechnung">
+    <label class="exL">Klassenstufe</label><input id="exG" placeholder="z. B. 7">
+    <label class="exL">Anzahl Aufgaben</label><select id="exN"><option>3</option><option selected>5</option><option>8</option></select>
+    <label class="exL">Schwierigkeit</label><select id="exD"><option>leicht</option><option selected>mittel</option><option>schwer</option></select>
+    <div id="exS" class="sub" style="margin:12px 0;min-height:1.2em"></div>
+    <div class="row" style="margin-top:8px"><button class="btn w" data-a="exGen">Erstellen</button><button class="btn w sec" data-a="close">Zurück</button></div>`));
+};
+A.exGen=async()=>{
+  const v=id=>document.getElementById(id).value.trim();
+  const st=document.getElementById("exS");
+  const topic=v("exT");
+  if(!topic){st.textContent="Bitte ein Thema eingeben.";return}
+  if(!user){st.textContent="Bitte zuerst anmelden.";return}
+  st.textContent="Aufgaben werden erstellt … das dauert etwa eine Minute.";
+  try{
+    const tok=await user.getIdToken();
+    const r=await fetch(EX_URL,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+tok},
+      body:JSON.stringify({subject:v("exF"),topic,grade:v("exG"),count:+v("exN"),level:v("exD")})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.tasks)throw new Error(j.error||"Fehler beim Erstellen");
+    exData={...j,subject:v("exF"),grade:v("exG"),level:v("exD")};
+    open(()=>sheet(hdr(esc(exData.title||topic),esc(exData.subject)+(exData.grade?" · Klasse "+esc(exData.grade):""))+
+      exData.tasks.map(t=>`<div class="xev" style="text-align:left;margin-bottom:10px"><b>Aufgabe ${t.nr}</b><br><span>${esc(t.text)}</span></div>`).join("")+
+      `<div class="row" style="margin-top:14px"><button class="btn w" data-a="exPdf">PDF mit Lösungen speichern / teilen</button><button class="btn w sec" data-a="exercise">Neues Blatt</button></div>`));
+  }catch(e){st.textContent=e.message||"Fehler beim Erstellen."}
+};
+A.exPdf=async()=>{
+  if(!exData)return;
+  try{
+    const JsPDF=await loadJsPdf();
+    const doc=new JsPDF({unit:"mm",format:"a4"});
+    const M=20,maxW=210-2*M,H=297;let y=M;
+    const need=h=>{if(y+h>H-M){doc.addPage();y=M}};
+    const para=(txt,size,bold,color,gap=0)=>{
+      doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(size);doc.setTextColor(...color);
+      const lh=size*0.5;
+      doc.splitTextToSize(String(txt||""),maxW).forEach(l=>{need(lh);doc.text(l,M,y);y+=lh});
+      y+=gap;
+    };
+    const dark=[11,31,58],blue=[21,101,224],grey=[90,110,140];
+    para(exData.title||"Übungsblatt",18,true,blue,2);
+    para([exData.subject,exData.grade?"Klasse "+exData.grade:"",exData.level].filter(Boolean).join(" · "),10,false,grey,6);
+    exData.tasks.forEach(t=>{para("Aufgabe "+t.nr,12,true,dark,1);para(t.text,11,false,dark,5)});
+    doc.addPage();y=M;
+    para("Lösungen",18,true,blue,6);
+    (exData.solutions||[]).forEach(t=>{para("Aufgabe "+t.nr,12,true,dark,1);para(t.text,11,false,dark,5)});
+    exShare(doc.output("blob"),((exData.title||"Uebungsblatt").replace(/[^\w\- äöüÄÖÜß]/g,"")||"Uebungsblatt")+".pdf");
+  }catch(e){toast("PDF konnte nicht erstellt werden")}
 };
 A.recap=()=>openRecap();
 A.recapOpen=()=>{close();openRecap()};
