@@ -1,5 +1,5 @@
-// Netlify Function: erstellt Übungsaufgaben + Lösungen mit der Claude API.
-// Läuft kostenlos ohne Blaze. Nutzt die Google Gemini API. Der Schlüssel steht als Umgebungsvariable bei Netlify.
+// Netlify Function: erstellt Übungsaufgaben + Lösungen mit Google Gemini.
+// Läuft kostenlos ohne Blaze. Der Schlüssel steht als Umgebungsvariable bei Netlify.
 const {createRemoteJWKSet, jwtVerify} = require("jose");
 
 const JWKS = createRemoteJWKSet(
@@ -24,6 +24,12 @@ const reply = (statusCode, obj) => ({
 });
 const clean = (v, max) => String(v || "").replace(/[<>]/g, "").trim().slice(0, max);
 
+// Erlaubte Werte für Schulart und Bundesland (Schutz vor beliebigen Eingaben)
+const SCHULARTEN = ["Grundschule", "Mittelschule", "Realschule", "Gymnasium", "Gesamtschule", "Berufsschule", "Förderschule", "Sonstige"];
+const BUNDESLAENDER = ["Baden-Württemberg", "Bayern", "Berlin", "Brandenburg", "Bremen", "Hamburg", "Hessen",
+  "Mecklenburg-Vorpommern", "Niedersachsen", "Nordrhein-Westfalen", "Rheinland-Pfalz", "Saarland", "Sachsen",
+  "Sachsen-Anhalt", "Schleswig-Holstein", "Thüringen"];
+
 exports.handler = async (event) => {
   const origin = event.headers.origin || event.headers.Origin || "";
   cors = corsFor(origin);
@@ -43,20 +49,28 @@ exports.handler = async (event) => {
     const body = JSON.parse(event.body || "{}");
     const subject = clean(body.subject, 60) || "Allgemein";
     const topic = clean(body.topic, 120);
-    const grade = clean(body.grade, 10);
+    const grade = clean(body.grade, 10) || clean(body.klasse, 10);
+    const schulart = SCHULARTEN.includes(body.schulart) ? body.schulart : "";
+    const bundesland = BUNDESLAENDER.includes(body.bundesland) ? body.bundesland : "";
     const level = ["leicht", "mittel", "schwer"].includes(body.level) ? body.level : "mittel";
-    const count = Math.min(5, Math.max(2, parseInt(body.count, 10) || 5));
+    const count = Math.min(8, Math.max(2, parseInt(body.count, 10) || 5));
     if (!topic) return reply(400, {error: "Thema fehlt"});
+
+    const schulBlock = [
+      schulart ? `Schulart: ${schulart}` : "",
+      bundesland ? `Bundesland: ${bundesland}` : "",
+    ].filter(Boolean).join("\n");
 
     const prompt = `Erstelle ein Übungsblatt auf Deutsch.
 Fach: ${subject}
 Thema: ${topic}
 Klassenstufe: ${grade || "unbekannt"}
-Schwierigkeit: ${level}
+${schulBlock ? schulBlock + "\n" : ""}Schwierigkeit: ${level}
 Anzahl Aufgaben: ${count}
 
 Regeln:
-- Aufgaben altersgerecht für die Klassenstufe, abwechslungsreich, mit klarer Fragestellung.
+- Aufgaben altersgerecht für die Klassenstufe${schulart ? " und die Schulart " + schulart : ""}, abwechslungsreich, mit klarer Fragestellung.
+- Orientiere dich an üblichen Inhalten des Faches in dieser Klassenstufe${bundesland ? " in " + bundesland : ""}. Nenne keine Lehrplan-Nummern und erfinde keine Vorgaben.
 - Schreibe Formeln und Rechnungen in Klartext (z. B. "x^2", "1/2", "Wurzel aus 16"), keine Sonderzeichen wie ≤, √, →.
 - Die Lösungen sind vollständig und nachvollziehbar (Rechenweg bzw. Begründung), aber kurz.
 
@@ -74,7 +88,7 @@ Antworte NUR mit gültigem JSON in genau diesem Format, ohne Text davor oder dan
         contents: [{parts: [{text: prompt}]}],
         generationConfig: {
           responseMimeType: "application/json",
-          maxOutputTokens: 2500,
+          maxOutputTokens: 4000,
           temperature: 0.7,
         },
       }),
