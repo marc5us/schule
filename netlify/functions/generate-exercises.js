@@ -5,7 +5,8 @@ const {createRemoteJWKSet, jwtVerify} = require("jose");
 const JWKS = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
 );
-const PROJECT_ID = process.env.FIREBASE_PROJECT_ID;
+// Die Projekt-ID ist kein Geheimnis (steht ohnehin in der index.html)
+const PROJECT_ID = "marc5us-schule";
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
 
 const cors = {
