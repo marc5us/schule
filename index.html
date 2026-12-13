@@ -1750,10 +1750,10 @@ function schulPrompt(){
   const p=S.profile;
   if(p.schulAbgefragt||(p.bundesland&&p.schulart&&p.klasse))return;
   if(lock||$("#ov").classList.contains("on"))return;
-  SCHUL_ASKED=true;lock=true;
-  open(()=>sheet(schulSheet(true)));
+  SCHUL_ASKED=true;
+  open(()=>{});sheet(schulSheet(true));
 }
-A.schulEdit=()=>{lock=false;open(()=>sheet(schulSheet(false)))};
+A.schulEdit=()=>{open(()=>{});sheet(schulSheet(false))};
 A.schulSave=async()=>{
   const bl=$("#sc_bl").value,ar=$("#sc_ar").value,kl=$("#sc_kl").value;
   if(!bl||!ar||!kl)return toast("Bitte Bundesland, Schulart und Klasse wählen");
