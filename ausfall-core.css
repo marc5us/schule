@@ -1,0 +1,50 @@
+/* Design der Schulausfall-Prognose, gemeinsam für Schul-App, /ausfall und Admin */
+.pg-head{hyphens:none;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:16px 18px;border-radius:22px;background:var(--glass-2,rgba(255,255,255,.08));border:1px solid var(--gbd,rgba(255,255,255,.15))}
+.pg-where{font-size:1.1rem;font-weight:700;color:var(--tx)}
+.pg-sub{color:var(--mu);font-size:.85rem;line-height:1.45}
+.pg-tags{display:flex;gap:6px;flex-wrap:wrap}
+.pg-tag{padding:4px 10px;border-radius:99px;font-size:.85rem;font-weight:700}
+.pg-root{container:pg / inline-size;min-width:0;width:100%}
+.pg-days{display:grid;grid-template-columns:1fr;gap:14px;margin-top:14px}
+@container pg (min-width:600px){.pg-days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container pg (min-width:900px){.pg-days{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pg-day{padding:18px 18px 18px 20px;border-radius:24px;border:1px solid var(--gbd,rgba(255,255,255,.15));border-left:9px solid var(--c);background:var(--glass-2,rgba(255,255,255,.06));min-width:0}
+.pg-dayhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.pg-dayhead b{font-size:1.05rem;color:var(--tx)}
+.pg-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.pg-tile b{word-break:normal;overflow-wrap:anywhere}
+.pg-day{hyphens:none}
+.pg-tile{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);min-width:0}
+.pg-tile small{display:block;color:var(--mu);font-size:.72rem}
+.pg-tile b{font-size:1rem;color:var(--tx)}
+.pg-al{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.06);font-size:.85rem;line-height:1.45;color:var(--tx)}
+.pg-al b{display:block;margin-bottom:2px}
+.pg-manual{margin-top:10px;padding:12px;border-radius:14px;color:var(--tx);font-size:.9rem;background:color-mix(in srgb,var(--m) 16%,transparent);border:1px solid color-mix(in srgb,var(--m) 60%,transparent)}
+.pg-mtag{font-weight:800;font-size:.72rem;letter-spacing:.05em;margin-bottom:4px}
+.pg-details{margin-top:12px;border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.05)}
+.pg-details summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--tx)}
+.pg-wrapx{overflow-x:auto;margin-top:8px;-webkit-overflow-scrolling:touch}
+.pg-table{width:100%;border-collapse:collapse;font-size:.8rem;min-width:280px;color:var(--tx)}
+.pg-table th,.pg-table td{padding:6px 4px;text-align:left;border-bottom:1px solid rgba(255,255,255,.1);white-space:nowrap}
+.pg-table th{color:var(--mu);font-weight:600}
+.pg-foot{margin-top:14px;font-size:.76rem;line-height:1.5;color:var(--mu)}
+
+/* Feste Farben je Theme, ohne Verlauf */
+html[data-theme=light] .pg-head,html[data-theme=light] .pg-day{background:#ffffff!important;border-color:rgba(21,101,224,.14)!important;color:#0b1f3a}
+html[data-theme=dark] .pg-head,html[data-theme=dark] .pg-day{background:#131c33!important;border-color:rgba(255,255,255,.10)!important;color:#eef4ff}
+html[data-theme=light] .pg-tile,html[data-theme=light] .pg-al,html[data-theme=light] .pg-details{background:#f1f6ff!important}
+html[data-theme=dark] .pg-tile,html[data-theme=dark] .pg-al,html[data-theme=dark] .pg-details{background:#1b2742!important}
+html[data-theme=light] .pg-where,html[data-theme=light] .pg-dayhead b,html[data-theme=light] .pg-tile b,html[data-theme=light] .pg-table{color:#0b1f3a!important}
+html[data-theme=light] .pg-sub,html[data-theme=light] .pg-tile small,html[data-theme=light] .pg-foot{color:#3f5a7e!important}
+html[data-theme=light] .pg-table th,html[data-theme=light] .pg-table td{border-color:#d6e4f5!important}
+/* Am Handy: Status und Kacheln untereinander */
+@container pg (max-width:599px){
+  .pg-tags{flex-direction:column;align-items:flex-start;gap:4px}
+  .pg-tiles{grid-template-columns:1fr}
+}
+
+.pg-day{border-left-color:var(--c)!important}
+
+/* Farbiger Streifen links: eigener Balken, Farbe direkt gesetzt */
+.pg-day{position:relative;overflow:hidden;border-left:1px solid var(--gbd,rgba(255,255,255,.15))!important;padding-left:24px!important}
+.pg-bar{position:absolute;left:0;top:0;bottom:0;width:10px;display:block;border-radius:24px 0 0 24px}
