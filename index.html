@@ -514,7 +514,6 @@ html[data-theme=light] .hero .sub{opacity:.95}
 /* Passwort-Auge mittig, ohne Hintergrund */
 .eye{top:50%!important;bottom:auto!important;transform:translateY(-50%);margin:0!important;background:transparent!important;box-shadow:none!important}
 </style>
-<link rel="stylesheet" href="/ausfall-core.css">
 <style>
 .navThumb{transition:transform .5s cubic-bezier(.3,1.25,.5,1)!important;will-change:transform}
 nav button.on{color:#fff!important}
@@ -931,7 +930,9 @@ html[data-theme=dark] nav{background:rgba(20,28,50,.22)!important;border-color:r
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,updateEmail,updatePassword,reauthenticateWithCredential,EmailAuthProvider} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getDatabase,ref,onValue,set,update,remove,get,push} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-import {loadPrognose,renderPrognose} from "./ausfall-core.js";
+// Platzhalter, bis ausfall-core.js wieder im Repo liegt
+const loadPrognose=async()=>null;
+const renderPrognose=(box)=>{box.innerHTML='<div class="sub">Prognose derzeit nicht verfügbar</div>'};
 import {getMessaging,getToken,onMessage,isSupported} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
 const CONFIG={apiKey:"AIzaSyAXLpW1wgaZP9JSIUpRjeP7c-ue6gQqFAM",authDomain:"marc5us-schule.web.app",databaseURL:"https://marc5us-schule-default-rtdb.europe-west1.firebasedatabase.app",projectId:"marc5us-schule",storageBucket:"marc5us-schule.firebasestorage.app",messagingSenderId:"733676505676",appId:"1:733676505676:web:6b78408aaad672c76902e9"};
