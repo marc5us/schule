@@ -58,7 +58,7 @@ Regeln:
 Antworte NUR mit gültigem JSON in genau diesem Format, ohne Text davor oder danach und ohne Markdown:
 {"title": "Übungsblatt: ...", "tasks": [{"nr": 1, "text": "..."}], "solutions": [{"nr": 1, "text": "..."}]}`;
 
-    const model = "gemini-2.5-flash";
+    const model = "gemini-3.5-flash-lite";
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: "POST",
       headers: {
@@ -71,8 +71,6 @@ Antworte NUR mit gültigem JSON in genau diesem Format, ohne Text davor oder dan
           responseMimeType: "application/json",
           maxOutputTokens: 2500,
           temperature: 0.7,
-          // Kein internes "Nachdenken": spart Zeit, damit die Function unter 10 Sekunden bleibt
-          thinkingConfig: {thinkingBudget: 0},
         },
       }),
     });
