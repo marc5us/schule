@@ -40,7 +40,7 @@ exports.handler = async (event) => {
     const topic = clean(body.topic, 120);
     const grade = clean(body.grade, 10);
     const level = ["leicht", "mittel", "schwer"].includes(body.level) ? body.level : "mittel";
-    const count = Math.min(8, Math.max(2, parseInt(body.count, 10) || 5));
+    const count = Math.min(5, Math.max(2, parseInt(body.count, 10) || 5));
     if (!topic) return reply(400, {error: "Thema fehlt"});
 
     const prompt = `Erstelle ein Übungsblatt auf Deutsch.
@@ -69,8 +69,10 @@ Antworte NUR mit gültigem JSON in genau diesem Format, ohne Text davor oder dan
         contents: [{parts: [{text: prompt}]}],
         generationConfig: {
           responseMimeType: "application/json",
-          maxOutputTokens: 3000,
+          maxOutputTokens: 2500,
           temperature: 0.7,
+          // Kein internes "Nachdenken": spart Zeit, damit die Function unter 10 Sekunden bleibt
+          thinkingConfig: {thinkingBudget: 0},
         },
       }),
     });
