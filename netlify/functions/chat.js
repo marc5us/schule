@@ -1,4 +1,4 @@
-// Netlify Function: KI-Assistent (Fragen) und KI-Tipps (Noten) mit Google Gemini.
+// Netlify Function: KI-Assistent (Fragen), KI-Tipps (Noten) und KI-Zusammenfassung der Schulausfall-Prognose mit Google Gemini.
 const {createRemoteJWKSet, jwtVerify} = require("jose");
 
 const JWKS = createRemoteJWKSet(
@@ -33,6 +33,16 @@ const TIPS_RULES = `Du bekommst die Noten eines Schülers als JSON.
 Gib genau 4 konkrete, kurze Lerntipps auf Deutsch (je ein Satz), die zu den schwächsten Fächern und dem Notenverlauf passen.
 Nenne die Fächer beim Namen, wo es passt. Keine Floskeln.
 Antworte NUR mit einem JSON-Array aus 4 Strings, ohne Text davor oder danach.`;
+
+const AUSFALL_RULES = `Du bekommst die Schulausfall-Prognose für einen Schulort als JSON.
+Feld "prognose" enthält je Schultag: Datum (tag), Status (status), Begründung (grund), Temperatur, Niederschlag, Böen, Wetterwarnungen (warnungen) und manuelle Meldungen (manuell).
+Status-Bedeutung: "ausfall" = fällt aus, "sehr" = sehr wahrscheinlich, "moeglich" = möglich, "unwahrscheinlich" und "kein" = fällt nicht aus.
+Schreibe eine kurze Zusammenfassung auf Deutsch in höchstens 4 Sätzen:
+- Nenne jeden Schultag mit der klaren Aussage, ob Unterricht ausfällt, wahrscheinlich ausfällt, möglich ist oder nicht ausfällt.
+- Begründe kurz mit dem Grund oder der Warnung.
+- Sag ausdrücklich, dass es sich um eine Orientierung handelt und die Schule maßgeblich ist.
+Wenn "prognose" leer oder null ist, schreibe nur, dass gerade keine Prognose-Daten vorliegen.
+Erfinde nichts, was nicht in den Daten steht. Keine Einleitung, nur die Zusammenfassung.`;
 
 exports.handler = async (event) => {
   const origin = event.headers.origin || event.headers.Origin || "";
@@ -72,6 +82,36 @@ exports.handler = async (event) => {
       const tips = JSON.parse(text.replace(/```json|```/g, "").trim());
       if (!Array.isArray(tips) || !tips.length) throw new Error("Ungültige Antwort");
       return reply(200, {tips: tips.slice(0, 4).map((t) => String(t).slice(0, 400))});
+    }
+
+    // Modus "ausfall": KI-Zusammenfassung der Schulausfall-Prognose
+    if (body.mode === "ausfall") {
+      const ctx = body.context || {};
+      const ausData = JSON.stringify({
+        ort: String(ctx.ort || "").slice(0, 100),
+        schule: String(ctx.schule || "").slice(0, 150),
+        bundesland: String(ctx.bundesland || "").slice(0, 60),
+        schulart: String(ctx.schulart || "").slice(0, 60),
+        klasse: String(ctx.klasse || "").slice(0, 10),
+        heute: String(ctx.heute || "").slice(0, 20),
+        prognose: Array.isArray(ctx.prognose) ? ctx.prognose.slice(0, 3) : null,
+      }).slice(0, 8000);
+      const r = await fetch(GEMINI_URL, {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          contents: [{role: "user", parts: [{text: `${AUSFALL_RULES}\n\nDaten:\n${ausData}`}]}],
+          generationConfig: {maxOutputTokens: 400, temperature: 0.2},
+        }),
+      });
+      if (!r.ok) {
+        console.error("Gemini-Fehler (ausfall)", r.status, await r.text());
+        return reply(502, {error: "Die KI ist gerade nicht erreichbar"});
+      }
+      const out = await r.json();
+      const text = (out.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+      if (!text) throw new Error("Leere Antwort");
+      return reply(200, {summary: text.slice(0, 800)});
     }
 
     // Modus "Frage": Chat-Assistent
