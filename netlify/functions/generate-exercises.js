@@ -7,13 +7,16 @@ const JWKS = createRemoteJWKSet(
 );
 // Die Projekt-ID ist kein Geheimnis (steht ohnehin in der index.html)
 const PROJECT_ID = "marc5us-schule";
-const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "*";
+// Erlaubte Seiten, getrennt durch Komma, z. B. "https://marc5us.github.io,https://marc5us-schule.web.app"
+const ALLOWED = (process.env.ALLOWED_ORIGIN || "").split(",").map((x) => x.trim()).filter(Boolean);
 
-const cors = {
-  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+const corsFor = (origin) => ({
+  "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0] || "null",
   "Access-Control-Allow-Headers": "content-type, authorization",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+  Vary: "Origin",
+});
+let cors = corsFor("");
 const reply = (statusCode, obj) => ({
   statusCode,
   headers: {...cors, "content-type": "application/json"},
@@ -22,6 +25,8 @@ const reply = (statusCode, obj) => ({
 const clean = (v, max) => String(v || "").replace(/[<>]/g, "").trim().slice(0, max);
 
 exports.handler = async (event) => {
+  const origin = event.headers.origin || event.headers.Origin || "";
+  cors = corsFor(origin);
   if (event.httpMethod === "OPTIONS") return {statusCode: 204, headers: cors, body: ""};
   if (event.httpMethod !== "POST") return reply(405, {error: "Nur POST erlaubt"});
 
