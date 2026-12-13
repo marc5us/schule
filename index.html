@@ -1050,7 +1050,7 @@ function render(){
   document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.id===view));
   const m=$("#main");m.innerHTML=clean(({home,subs:subsV,plan,tips:tipsV,me})[view]());
   if(anim){anim=false;m.classList.remove("an");void m.offsetWidth;m.classList.add("an");m.querySelectorAll(".c").forEach((c,i)=>c.style.animationDelay=Math.min(i,10)*60+"ms")}
-  if($("#ov").classList.contains("on")&&sheetFn&&!lock)sheetFn();$("#splash").style.display="none";due();recapPrompt()
+  if($("#ov").classList.contains("on")&&sheetFn&&!lock)sheetFn();$("#splash").style.display="none";due();recapPrompt();updBanner()
 }
 /* Zeitraster: Stunden und Pausen mit Uhrzeit */
 const mins=t=>t?(+t.slice(0,2))*60+(+t.slice(3,5)):null;
@@ -1819,6 +1819,7 @@ A.chat=()=>{
     p=document.createElement("div");p.id="chatP";p.className="chatP";
     p.innerHTML='<div class="chatH"><b>KI-Assistent</b><button class="rcX2" data-a="chatClose" aria-label="Schließen">✕</button></div><div id="chatL" class="chatL"></div><div class="chatI"><textarea id="chatT" rows="1" placeholder="Frag etwas, z. B. Welche Hausaufgaben habe ich?"></textarea><button class="btn" data-a="chatSend">Senden</button></div>';
     document.body.appendChild(p);
+    $("#chatT").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();A.chatSend()}});
     if(!$("#chatL").childElementCount)chatMsg("a","Hi! Ich kann dir zu deinen Noten, Fächern und Hausaufgaben Fragen beantworten. Was möchtest du wissen?");
   }
   p.style.display="flex";
@@ -1842,6 +1843,26 @@ A.chatSend=async()=>{
     chatHist.push({role:"user",text:q},{role:"assistant",text:j.reply});
   }catch(e){wait.textContent=e.message||"Fehler beim Antworten"}
 };
+/* ---------- Update-Hinweis (Popup) ---------- */
+const UPD_KEY="marc5us_upd_ki_1";
+function updBanner(){
+  if(lock||view!=="home"||localStorage.getItem(UPD_KEY)||$("#updB"))return;
+  const o=document.createElement("div");o.id="updB";
+  o.style.cssText="position:fixed;inset:0;z-index:330;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,9,20,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)";
+  o.innerHTML='<div style="position:relative;width:100%;max-width:360px;border-radius:26px;padding:26px 22px 20px;text-align:center;color:#fff;background:linear-gradient(135deg,#6366f1,#22d3ee,#a855f7,#6366f1);background-size:300% 300%;animation:rcFlow 6s ease infinite;box-shadow:0 24px 60px rgba(99,102,241,.5)">'
+    +'<button id="updX" aria-label="Schließen" style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:1rem;cursor:pointer">✕</button>'
+    +'<div style="font-size:.78rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9">Neu in der App</div>'
+    +'<div style="font-size:1.9rem;font-weight:900;line-height:1.1;margin:8px 0 10px">KI-Assistent ist da!</div>'
+    +'<div style="font-size:.95rem;line-height:1.4;opacity:.95;margin-bottom:18px">Frag nach deinen Noten, Fächern und Hausaufgaben, z. B. „Welche Hausaufgaben habe ich?“<br><br>Außerdem kannst du jetzt Übungsblätter mit Aufgaben und Lösungen erstellen. Beides findest du auf „Heute“.</div>'
+    +'<button id="updGo" style="width:100%;border:0;border-radius:16px;padding:13px;background:#fff;color:#4338ca;font-weight:800;font-size:1rem;cursor:pointer">Ausprobieren</button>'
+    +'<button id="updClose" style="margin-top:10px;border:0;background:none;color:#fff;font-weight:700;font-size:.92rem;cursor:pointer;opacity:.9">Schließen</button>'
+    +'</div>';
+  document.body.appendChild(o);
+  const done=()=>{localStorage.setItem(UPD_KEY,"1");o.remove()};
+  $("#updX").onclick=done;
+  $("#updClose").onclick=done;
+  $("#updGo").onclick=()=>{done();A.chat()};
+}
 A.recap=()=>openRecap();
 A.recapOpen=()=>{close();openRecap()};
 let __jsPdfP=null;
