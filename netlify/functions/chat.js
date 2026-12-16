@@ -8,7 +8,7 @@ const PROJECT_ID = "marc5us-schule";
 const ALLOWED = (process.env.ALLOWED_ORIGIN || "").split(",").map((x) => x.trim()).filter(Boolean);
 const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
 const TEXT_MODEL = "gemini-3.5-flash-lite";
-const GEMINI_URL = GEMINI_BASE + TEXT_MODEL + ":generateContent";
+const GEMINI_URL = GEMINI_BASE + (process.env.GEMINI_TEXT_MODEL || TEXT_MODEL) + ":generateContent";
 const IMAGE_MODEL = process.env.GEMINI_IMAGE_MODEL || "";
 
 // Limits (erhöht)
@@ -18,7 +18,7 @@ const MAX_MESSAGE = 2000;    // Zeichen Frage
 const MAX_ATTACH = 4;        // Anhänge pro Frage
 const MAX_ATTACH_B64 = 7e6;  // Zeichen je Anhang (base64)
 const IMG_MIME = ["image/jpeg", "image/png", "image/webp"];
-const AUDIO_PREFIX = "audio/";
+const AUDIO_MIME = ["audio/wav", "audio/x-wav", "audio/mp3", "audio/mpeg", "audio/aac", "audio/ogg", "audio/flac", "audio/aiff"];
 
 const corsFor = (origin) => ({
   "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0] || "null",
@@ -63,10 +63,11 @@ Erfinde nichts, was nicht in den Daten steht. Keine Einleitung, nur die Zusammen
 function attachmentParts(list) {
   const parts = [];
   for (const a of (Array.isArray(list) ? list : []).slice(0, MAX_ATTACH)) {
-    const mime = String(a.mime || "");
-    const data = String(a.data || "");
+    // MIME-Zusätze wie "audio/webm;codecs=opus" abschneiden und Data-URL-Präfix entfernen
+    const mime = String(a.mime || "").split(";")[0].trim().toLowerCase();
+    const data = String(a.data || "").replace(/^data:[^,]*,/, "");
     if (!data || data.length > MAX_ATTACH_B64) continue;
-    if (IMG_MIME.includes(mime) || mime.startsWith(AUDIO_PREFIX)) {
+    if (IMG_MIME.includes(mime) || AUDIO_MIME.includes(mime)) {
       parts.push({inlineData: {mimeType: mime, data}});
     }
   }
@@ -166,7 +167,10 @@ exports.handler = async (event) => {
     // Modus "Frage": Chat-Assistent mit Fotos und Audio
     const message = String(body.message || "").slice(0, MAX_MESSAGE).trim();
     const files = attachmentParts(body.attachments);
-    if (!message && !files.length) return reply(400, {error: "Leere Frage"});
+    if (!message && !files.length) {
+      const sent = Array.isArray(body.attachments) ? body.attachments.length : 0;
+      return reply(400, {error: sent ? "Anhang konnte nicht verarbeitet werden (Format oder Größe)" : "Bitte stelle eine Frage"});
+    }
     const history = (Array.isArray(body.history) ? body.history : []).slice(-MAX_HISTORY).map((h) => ({
       role: h.role === "assistant" ? "model" : "user",
       parts: [{text: String(h.text || "").slice(0, 4000)}],
