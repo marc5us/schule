@@ -539,6 +539,39 @@ html[data-theme=light] .hero .sub{opacity:.95}
 .pg-table th,.pg-table td{padding:5px 6px;text-align:left;border-bottom:1px solid var(--gbd);white-space:nowrap}
 .pg-table th{color:var(--mu);font-weight:700}
 .pg-foot{font-size:.76rem;line-height:1.5;color:var(--mu);padding:4px 2px}
+
+/* KI als schwebender Kreis (stört nicht) */
+#aiFab{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);width:56px;height:56px;border-radius:50%;border:1px solid var(--gbd);background:var(--gl);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 1px 0 var(--sp),0 10px 28px rgba(0,0,0,.28);display:grid;place-items:center;cursor:pointer;z-index:40;padding:0;animation:aiFloat 3.6s ease-in-out infinite;transition:opacity .25s}
+#aiFab svg{width:28px;height:28px;overflow:visible;animation:aiGlow 2.4s ease-in-out infinite}
+#aiFab path{animation:aiColor 2.4s ease-in-out infinite}
+@keyframes aiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+body:has(#ov.on) #aiFab,body:has(#chatP[style*="flex"]) #aiFab{opacity:0;pointer-events:none}
+
+/* KI: Denk-Animation (Punkte einzeln), Anhänge, Datenschutz-Fuß */
+.think .dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}
+.think .dots i{width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;animation:dotUp 1.2s infinite ease-in-out}
+.think .dots i:nth-child(2){animation-delay:.15s}.think .dots i:nth-child(3){animation-delay:.3s}
+@keyframes dotUp{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-6px);opacity:1}}
+.think .tx{transition:opacity .4s;opacity:1}
+.chatBtn{flex:none;width:44px;border-radius:14px;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.12);font-size:1.1rem;cursor:pointer;color:inherit}
+.chatBtn.rec{background:#ef4444;color:#fff;border-color:#ef4444;animation:xpulse 1s infinite}
+.chatAtt{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 8px}
+.attChip{display:inline-flex;align-items:center;gap:6px;padding:4px 6px;border-radius:12px;background:var(--glass-2);border:1px solid var(--gbd);font-size:.8rem}
+.attChip img{width:48px;height:48px;object-fit:cover;border-radius:8px}
+.attChip button{background:none;border:0;color:var(--mu);cursor:pointer;font-size:.9rem;padding:2px 4px}
+.cm img{max-width:180px;border-radius:12px;display:block;margin-top:6px}
+.chatI{flex-wrap:wrap}
+.chatI textarea{min-width:0}
+.legalF{margin:26px 0 12px;text-align:center;font-size:.8rem;color:var(--mu)}
+.legalF button{background:none;border:0;color:var(--pr);font-weight:700;cursor:pointer;text-decoration:underline;font-size:.8rem}
+/* Schulausfall-Prognose: Tageskästen immer sichtbar */
+#ausfall .c,#ausfall .les,#ausfall .li,#ausfall .sc{background:var(--glass-2)!important;border:1px solid var(--gbd)!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;visibility:visible!important}
+
+/* Schulausfall-Karten: eigene, in beiden Designs sichtbare Fläche */
+.pg-day{background:color-mix(in srgb,var(--tx) 7%,var(--bg))!important;box-shadow:inset 0 1px 0 var(--gin)}
+.pg-tile{background:color-mix(in srgb,var(--tx) 9%,var(--bg))!important}
+.legalL{text-align:center;color:var(--mu);font-size:.8rem;line-height:1.5;margin:4px 0 2px}.lk{background:none;border:0;padding:0;color:var(--pr);text-decoration:underline;font:inherit;cursor:pointer}.legalTxt{text-align:left;line-height:1.6;color:var(--tx)}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
 </style>
 <style>
 .navThumb{transition:transform .5s cubic-bezier(.3,1.25,.5,1)!important;will-change:transform}
@@ -966,12 +999,13 @@ html[data-theme=dark] nav{background:rgba(20,28,50,.22)!important;border-color:r
     <form id="lf" class="on"><input id="lu" placeholder="Benutzername" autocomplete="username" required><input id="lp" type="password" placeholder="Passwort" autocomplete="current-password" required><button class="btn w">Anmelden</button></form>
     <form id="rf"><input id="ru" placeholder="Benutzername wählen" autocomplete="username" required><input id="rp" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="new-password" required><select id="rgs" style="margin-bottom:8px"><option value="std">Notensystem: Standard 1–6</option><option value="punkte">Notensystem: Notenpunkte 1–15</option><option value="buchst">Notensystem: Buchstaben A–F</option></select><button class="btn w">Konto erstellen</button></form>
   </div>
+  <p class="legalL">Mit der Anmeldung oder Registrierung akzeptierst du die <button type="button" class="lk" data-a="legal">Datenschutz- und Nutzungshinweise</button>.</p>
   <div style="display:flex;flex-direction:column;gap:12px"><span class="or">oder</span>
   <button class="gbtn" data-a="login"><svg width="22" height="22" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Mit Google anmelden</button>
   <p id="cfgwarn" style="color:var(--mu);display:none;font-size:.82rem">Firebase-Zugangsdaten fehlen: apiKey und appId in der CONFIG im Skript eintragen.</p></div>
 </div>
 <div id="app"><main id="main"></main>
-<nav><button data-a="nav" data-id="home"><i>🏠</i>Heute</button><button data-a="nav" data-id="subs"><i>📚</i>Fächer</button><button data-a="nav" data-id="plan"><i>🗓️</i>Plan</button><button data-a="nav" data-id="tips"><i>💡</i>Tipps</button><button data-a="ai" class="aiNav"><i><svg viewBox="1020 0 404 404" aria-hidden="true"><path d="M 1018.34 0.32 L 1424.21 0.32 L 1424.65 -0.131 L 1424 58.718 L 1074.87 58.85 L 1074.87 120.04 L 1120.56 120.04 C 1154.4 122.87 1188.35 136.23 1211.5 163.9 C 1257.35 218.71 1249.29 311.96 1201.96 362.71 C 1180.12 386.12 1150.74 399.46 1120.56 404 L 1020 404 L 1020 348.279 L 1068.84 348.37 C 1088.12 348.39 1106.93 348.89 1125.68 343.46 C 1146.3 337.49 1164.74 322 1174.7 301.57 C 1191.04 268.09 1186.33 219.83 1157.14 196.29 C 1134.85 178.3 1107.62 177.58 1080.91 177.65 L 1018.34 177.65 L 1018.34 0.32 Z"/></svg></i>KI</button><button data-a="nav" data-id="me"><i>👤</i>Profil</button></nav></div>
+<nav><button data-a="nav" data-id="home"><i>🏠</i>Heute</button><button data-a="nav" data-id="subs"><i>📚</i>Fächer</button><button data-a="nav" data-id="plan"><i>🗓️</i>Plan</button><button data-a="nav" data-id="tips"><i>💡</i>Tipps</button><button data-a="nav" data-id="me"><i>👤</i>Profil</button></nav><button id="aiFab" data-a="ai" aria-label="marc5us-AI" title="marc5us-AI"><i style="display:grid;place-items:center"><svg viewBox="1020 0 404 404" aria-hidden="true"><path d="M 1018.34 0.32 L 1424.21 0.32 L 1424.65 -0.131 L 1424 58.718 L 1074.87 58.85 L 1074.87 120.04 L 1120.56 120.04 C 1154.4 122.87 1188.35 136.23 1211.5 163.9 C 1257.35 218.71 1249.29 311.96 1201.96 362.71 C 1180.12 386.12 1150.74 399.46 1120.56 404 L 1020 404 L 1020 348.279 L 1068.84 348.37 C 1088.12 348.39 1106.93 348.89 1125.68 343.46 C 1146.3 337.49 1164.74 322 1174.7 301.57 C 1191.04 268.09 1186.33 219.83 1157.14 196.29 C 1134.85 178.3 1107.62 177.58 1080.91 177.65 L 1018.34 177.65 L 1018.34 0.32 Z"/></svg></i></button></div>
 <div class="ov" id="ov"><div class="sh" id="sh"></div></div>
 <div id="toast"></div>
 
@@ -1096,7 +1130,7 @@ function gridRows(){
 }
 function dayRows(d){return gridRows().map(r=>{const c=r.t==="les"?cell(d,r.n):null;return{...r,c,sub:c?D().subjects?.[c.s]:null}})}
 function home(){
-  setTimeout(loadAusfall,0);
+  setTimeout(loadAusfall,0);setTimeout(addLegalFoot,0);
   const now=new Date(),nowM=now.getHours()*60+now.getMinutes(),wd=now.getDay(),dk=DK[wd];
   const today=dk?dayRows(dk):[];
   const cur=today.find(r=>r.s&&r.e&&nowM>=mins(r.s)&&nowM<mins(r.e));
@@ -1177,7 +1211,7 @@ function me(){const p=S.profile||{};
       <div id="pfotobox" class="mfotobox" style="display:none"><button class="btn sec" data-a="photo">📷 ${p.photo?"Foto ändern":"Foto hinzufügen"}</button>${p.photo?'<button class="btn sec" data-a="photoDel">Entfernen</button>':""}</div>
     </div>
     ${grp("Konto", (hasPw?row("uname","👤","Benutzername ändern"):"")+row("upass","🔑","Passwort ändern")+(mode==="legacy"?row("migrate","🔄","Konto für Push umstellen"):""))}
-    ${grp("Schule", row("ortSet","📍","Ort & Schule")+row("schulEdit","🎒","Bundesland, Schulart & Klasse")+row("calendar","📅","Kalender & Klassenarbeiten")+row("xpdf","📄","Klassenarbeiten als PDF"))}
+    ${grp("Schule", row("ortSet","📍","Orts- & Schuleinstellungen")+row("calendar","📅","Kalender & Klassenarbeiten")+row("xpdf","📄","Klassenarbeiten als PDF"))}
     ${grp("Noten", `<div class="mset"><span class="mlab">Notensystem</span><select id="gsSel">${gsOpts}</select></div><div class="mset"><span class="mlab">Notenziel (Standard)</span><select id="goalSel">${goalOpts}</select></div><div class="mbtns"><button class="btn sec" data-a="gsSave">Notensystem speichern</button><button class="btn sec" data-a="goalSave">Notenziel speichern</button></div>`)}
     ${grp("Darstellung", row("xtheme","☀️",`Helles Design: <span id="xl_t">${document.documentElement.dataset.theme==="light"?"an":"aus"}</span>`))}
     ${grp("Mitteilungen", row("hinw","📬","Nachrichten",badge)+row("push","🔔","Push-Erinnerungen"))}
@@ -1897,14 +1931,18 @@ let chatHist=[],chatCount=0;
 function chatContext(){
   const faecher=subs().map(([,s])=>({
     fach:s.name,
-    noten:L(s.grades).map(([,g])=>({note:g.value,datum:g.date||"",name:g.name||"",gewicht:g.weight||1}))
-      .sort((a,b)=>String(b.datum).localeCompare(String(a.datum))).slice(0,20),
-    offeneHausaufgaben:L(s.homeworkHistory).filter(([,x])=>!x.done).map(([,x])=>({aufgabe:x.task,faellig:x.dueDate||""})).slice(0,20)
+    kuerzel:s.short||"",
+    noten:L(s.grades).map(([,g])=>({note:g.value,art:g.category==="sa"?"Schulaufgabe":"kleiner Nachweis",datum:g.date||"",name:g.name||"",gewicht:g.weight||1}))
+      .sort((a,b)=>String(b.datum).localeCompare(String(a.datum))),
+    hausaufgaben:L(s.homeworkHistory).map(([,x])=>({aufgabe:x.task,faellig:x.dueDate||"",erledigt:!!x.done}))
   }));
-  const klassenarbeiten=L(D().tests).map(([,t])=>({datum:t.date||"",fach:t.subject||"",titel:t.title||""})).slice(0,30);
+  const klassenarbeiten=L(D().tests).map(([,t])=>({datum:t.date||"",fach:t.subject||"",titel:t.title||""}))
+    .sort((a,b)=>String(a.datum).localeCompare(String(b.datum)));
+  let stundenplan=[];
+  try{stundenplan=DK.map((d,i)=>({tag:(typeof DN!=="undefined"&&DN[i])||d,stunden:gridRows().filter(r=>r.t==="les").map(r=>{const c=cell(d,r.n);return c?{stunde:r.n,fach:D().subjects?.[c.s]?.name||c.s||"",raum:c.r||""}:null}).filter(Boolean)}))}catch(e){}
   const schule=S.profile?.ort?.school||"";
   const ort=S.profile?.ort?.city||"";
-  return {heute:new Date().toLocaleDateString("de-DE"),schule,ort,faecher,klassenarbeiten,profil:{bundesland:S.profile?.bundesland||"",schulart:S.profile?.schulart||"",klasse:S.profile?.klasse||""}};
+  return {heute:new Date().toLocaleDateString("de-DE"),name:S.profile?.name||"",schule,ort,faecher,klassenarbeiten,stundenplan,profil:{bundesland:S.profile?.bundesland||"",schulart:S.profile?.schulart||"",klasse:S.profile?.klasse||""}};
 }
 function chatMsg(role,text){
   const d=document.createElement("div");d.className="cm "+(role==="u"?"cu":"ca");d.textContent=text;
@@ -1914,32 +1952,144 @@ A.chat=()=>{
   let p=$("#chatP");
   if(!p){
     p=document.createElement("div");p.id="chatP";p.className="chatP";
-    p.innerHTML='<div class="chatH"><b>marc5us-AI</b><button class="rcX2" data-a="chatClose" aria-label="Schließen">✕</button></div><div id="chatL" class="chatL"></div><div class="chatI"><textarea id="chatT" rows="1" placeholder="Frag etwas, z. B. Welche Hausaufgaben habe ich?"></textarea><button class="btn" data-a="chatSend">Senden</button></div>';
+    p.innerHTML='<div class="chatH"><b>marc5us-AI</b><button class="rcX2" data-a="chatClose" aria-label="Schließen">✕</button></div><div id="chatL" class="chatL"></div><div class="chatAtt" id="chatAtt"></div><div class="chatI"><button class="chatBtn" data-a="chatFile" aria-label="Foto anhängen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="chatBtn" id="chatMic" data-a="chatRec" aria-label="Audio aufnehmen"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button><input type="file" id="chatFile" accept="image/*" style="display:none"><textarea id="chatT" rows="1" placeholder="Frag etwas, z. B. Welche Hausaufgaben habe ich?"></textarea><button class="btn" data-a="chatSend">Senden</button></div>';
     document.body.appendChild(p);
     $("#chatT").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();A.chatSend()}});
+    $("#chatFile").addEventListener("change",e=>{addAtt(e.target.files[0]);e.target.value=""});
     if(!$("#chatL").childElementCount)chatMsg("a","Hi, ich bin marc5us-AI! Ich kann dir zu deinen Noten, Fächern und Hausaufgaben Fragen beantworten. Was möchtest du wissen?");
   }
   p.style.display="flex";
 };
 A.chatClose=()=>{const p=$("#chatP");if(p)p.style.display="none"};
+let chatAtt=[],chatRecorder=null,chatChunks=[];
+function thinkBubble(){
+  const d=document.createElement("div");d.className="cm ca think";
+  d.innerHTML='<span class="tx"></span><span class="dots"><i></i><i></i><i></i></span>';
+  const l=$("#chatL");l.appendChild(d);l.scrollTop=l.scrollHeight;
+  const phrases=["marc5us denkt gerade nach","marc5us schaut in deine Noten","marc5us prüft deine Fächer","marc5us liest den Stundenplan","marc5us sucht die Antwort","marc5us sortiert die Infos","marc5us wägt ab","marc5us formuliert alles schön","marc5us checkt die Termine","marc5us fast schon fertig"];
+  let pi=0;const tx=d.querySelector(".tx");
+  const show=()=>{tx.style.opacity="0";setTimeout(()=>{tx.textContent=phrases[pi%phrases.length];pi++;tx.style.opacity="1"},380)};
+  show();const timer=setInterval(show,2600);
+  d._stop=()=>clearInterval(timer);
+  return d;
+}
+function readB64(blob){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=rej;r.readAsDataURL(blob)})}
+async function toWav(blob){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const ctx=new AC();
+  const buf=await ctx.decodeAudioData(await blob.arrayBuffer());
+  ctx.close&&ctx.close();
+  if(buf.duration>90)throw new Error("Audio ist zu lang (max. 90 Sekunden)");
+  const rate=16000,len=Math.max(1,Math.ceil(buf.duration*rate));
+  const off=new OfflineAudioContext(1,len,rate);
+  const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+  const s=(await off.startRendering()).getChannelData(0);
+  const v=new DataView(new ArrayBuffer(44+s.length*2));
+  const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+s.length*2,true);w(8,"WAVE");w(12,"fmt ");
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);
+  v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,s.length*2,true);
+  for(let i=0;i<s.length;i++){const x=Math.max(-1,Math.min(1,s[i]));v.setInt16(44+i*2,x<0?x*0x8000:x*0x7fff,true)}
+  return new Blob([v],{type:"audio/wav"});
+}
+async function shrinkImg(file){
+  const url=URL.createObjectURL(file),img=new Image();
+  await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+  const s=Math.min(1,1280/Math.max(img.width,img.height));
+  const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+  const full=c.toDataURL("image/jpeg",.85);
+  return {type:"image",mime:"image/jpeg",name:file.name||"foto.jpg",data:full.split(",")[1],preview:c.toDataURL("image/jpeg",.5)};
+}
+function renderAtt(){
+  const box=$("#chatAtt");if(!box)return;
+  box.innerHTML=chatAtt.map((a,i)=>`<span class="attChip">${a.type==="image"?`<img src="${a.preview}" alt="Foto">`:`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg> Audio`}<button data-a="chatDelAtt" data-id="${i}" aria-label="Entfernen">✕</button></span>`).join("");
+}
+async function addAtt(file){
+  if(!file)return;
+  if(chatAtt.length>=4)return toast("Maximal 4 Anhänge");
+  try{
+    if(file.type.startsWith("image/"))chatAtt.push(await shrinkImg(file));
+    else if(file.type.startsWith("audio/")){
+      const wav=await toWav(file);
+      chatAtt.push({type:"audio",mime:"audio/wav",name:"aufnahme.wav",data:await readB64(wav)});
+    }else return toast("Bitte ein Foto oder eine Audiodatei wählen");
+    renderAtt();
+  }catch(e){toast(e.message&&e.message.includes("zu lang")?e.message:"Anhang konnte nicht gelesen werden")}
+}
+A.chatFile=()=>$("#chatFile").click();
+A.chatDelAtt=id=>{chatAtt.splice(+id,1);renderAtt()};
+A.chatRec=async()=>{
+  const btn=$("#chatMic");
+  if(chatRecorder&&chatRecorder.state==="recording"){chatRecorder.stop();return}
+  if(!navigator.mediaDevices||!window.MediaRecorder)return toast("Audio-Aufnahme wird auf diesem Gerät nicht unterstützt");
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    chatChunks=[];chatRecorder=new MediaRecorder(st);
+    chatRecorder.ondataavailable=e=>{if(e.data&&e.data.size)chatChunks.push(e.data)};
+    chatRecorder.onstop=async()=>{
+      st.getTracks().forEach(t=>t.stop());btn.classList.remove("rec");
+      const blob=new Blob(chatChunks,{type:chatRecorder.mimeType||"audio/webm"});
+      await addAtt(blob);
+    };
+    chatRecorder.start();btn.classList.add("rec");
+    toast("Aufnahme läuft – tippe erneut zum Stoppen");
+  }catch(e){toast("Mikrofon ist nicht erlaubt")}
+};
 A.chatSend=async()=>{
   const t=$("#chatT"),q=t.value.trim();
-  if(!q)return;
+  if(!q&&!chatAtt.length)return;
   if(!user){toast("Bitte zuerst anmelden");return}
   if(chatCount>=40){toast("Für heute sind genug Fragen. Morgen geht es weiter!");return}
-  chatCount++;t.value="";
-  chatMsg("u",q);
-  const wait=chatMsg("a","…");
+  chatCount++;
+  const atts=chatAtt.map(({type,mime,name,data})=>({type,mime,name,data}));
+  const previews=chatAtt.filter(a=>a.type==="image").map(a=>a.preview);
+  const hasAudio=chatAtt.some(a=>a.type==="audio");
+  t.value="";chatAtt=[];renderAtt();
+  const ub=chatMsg("u",q||"Anhang");
+  previews.forEach(src=>{const im=document.createElement("img");im.src=src;im.alt="Foto";ub.appendChild(im)});
+  if(hasAudio)ub.appendChild(document.createTextNode(q?" · Sprachnachricht":"Sprachnachricht"));
+  const wait=thinkBubble();
+  const done=()=>{wait._stop&&wait._stop();wait.classList.remove("think")};
   try{
     const tok=await user.getIdToken();
     const r=await fetch(CHAT_URL,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+tok},
-      body:JSON.stringify({message:q,history:chatHist.slice(-8),context:chatContext()})});
+      body:JSON.stringify({message:q||(atts.length?"Was siehst oder hörst du in der Anlage? Antworte hilfreich.":""),history:chatHist.slice(-20),context:chatContext(),attachments:atts})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok)throw new Error(j.error||"Fehler beim Antworten");
-    wait.textContent=j.reply;
-    chatHist.push({role:"user",text:q},{role:"assistant",text:j.reply});markAiUsed();
-  }catch(e){wait.textContent=e.message||"Fehler beim Antworten"}
+    done();wait.textContent=j.reply;
+    chatHist.push({role:"user",text:q||"[Anhang]"},{role:"assistant",text:j.reply});markAiUsed();
+  }catch(e){done();wait.textContent=e.message||"Fehler beim Antworten"}
 };
+/* ---------- Datenschutz & Nutzungshinweise ---------- */
+A.legal=()=>open(()=>sheet(`<div class="hd"><h2>Datenschutz &amp; Nutzungshinweise</h2><button class="x" data-a="close">✕</button></div>
+<div class="sub legalTxt">
+<b>1. Wer betreibt die App</b><br>
+marc5us Schule ist eine private Lern-App für Schülerinnen und Schüler. Sie ist kein offizielles Angebot einer Schule oder Behörde.<br><br>
+<b>2. Welche Daten gespeichert werden</b><br>
+Konto (Benutzername oder Google-Anmeldung, E-Mail), Profil- und Schulangaben (Schule, Klasse, Bundesland), Fächer, Noten, Klassenarbeiten, Hausaufgaben, Stundenplan, Kalendereinträge, Benachrichtigungseinstellungen, Profilbild und Feedback. Die Daten liegen in Google Firebase und sind nur über dein Konto zugänglich.<br><br>
+<b>3. KI-Assistent</b><br>
+Stellst du eine Frage, werden deine Frage, der Gesprächsverlauf und die für die Antwort nötigen Schuldaten an den KI-Dienst Google Gemini übermittelt. Fotos und Audioaufnahmen schickt die App nur, wenn du sie selbst anhängst. Audio wird dafür auf 16 kHz Mono umgewandelt und ist auf 90 Sekunden begrenzt.<br><br>
+<b>4. Schulausfall-Prognose</b><br>
+Für die Prognose wird der Schulort verwendet, um Wetter- und Warndaten abzurufen. Die Prognose ist eine Orientierung. Maßgeblich sind die Angaben deiner Schule und des zuständigen Kultusministeriums.<br><br>
+<b>5. Speicherdauer und Löschung</b><br>
+Deine Daten bleiben gespeichert, solange dein Konto besteht. Du kannst Einträge in der App selbst ändern oder löschen. Die vollständige Löschung deines Kontos erfolgt auf Anfrage.<br><br>
+<b>6. Deine Rechte</b><br>
+Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Widerspruch. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.<br><br>
+<b>7. Was du nicht tun solltest</b><br>
+Gib im Chat keine Passwörter, Ausweis-, Konto- oder Gesundheitsdaten ein. Fotos sollten keine anderen Personen zeigen, außer diese haben zugestimmt.<br><br>
+<b>8. Nutzungshinweise</b><br>
+Das Konto ist persönlich und darf nicht weitergegeben werden. Fremde Konten dürfen nicht eingesehen oder verändert werden.<br>
+Die KI kann sich irren. Prüfe Noten, Termine und Hausaufgaben vor wichtigen Entscheidungen immer im Original.<br>
+Die KI hilft beim Lernen, erledigt aber keine Prüfungen und ersetzt keine Lehrkraft. Nutze sie nicht, um Aufgaben zu täuschen, wo dies verboten ist.<br>
+Bilderzeugung ist nur für schulische Zwecke gedacht. Bitte erzeuge keine beleidigenden, verletzenden oder rechtswidrigen Inhalte.<br>
+Verfügbarkeit und Vollständigkeit der Funktionen werden nicht garantiert. Bei Missbrauch kann der Zugang gesperrt werden.<br><br>
+Stand: Dezember 2026
+</div>`));
+function addLegalFoot(){
+  const m=document.querySelector("main");if(!m||m.querySelector(".legalF"))return;
+  m.insertAdjacentHTML("beforeend",'<div class="legalF">marc5us Schule · <button data-a="legal">Datenschutz &amp; Nutzungshinweise</button></div>');
+}
 /* ---------- Update-Hinweis (Popup) ---------- */
 const UPD_KEY="marc5us_upd_ki_1";
 function updBanner(){
@@ -2199,7 +2349,7 @@ A.pfoto=()=>{const b=document.getElementById("pfotobox");if(b)b.style.display=b.
 
 
 /* ---------- Ort eintragen (Startseite) ---------- */
-A.ortSet=()=>{ORT_PICK={city:null,school:null};open(()=>sheet(hdr("📍 Ort & Schule","Wird gespeichert und automatisch genutzt")+`<input id="o_city" placeholder="Stadt, z. B. Nürnberg" autocomplete="off" value="${esc(S.profile?.ort?.city||"")}"><div id="o_city_list"></div><input id="o_school" placeholder="Schule, z. B. Gymnasium Fürth" autocomplete="off" value="${esc(S.profile?.ort?.school||"")}" style="margin-top:8px"><div id="o_school_list"></div><div class="sub" style="margin:8px 0 12px">Stadt wählen, dann Schule suchen.</div><div class="row"><button class="btn w" data-a="ortSave">Speichern</button><button class="btn w" data-a="geoOrt" style="background:var(--glass-2);color:var(--tx);box-shadow:none">📍 Aktueller Standort</button></div>`))};
+A.ortSet=()=>{ORT_PICK={city:null,school:null};open(()=>sheet(hdr("📍 Orts- & Schuleinstellungen","Wird gespeichert und automatisch genutzt")+`<input id="o_city" placeholder="Stadt, z. B. Nürnberg" autocomplete="off" value="${esc(S.profile?.ort?.city||"")}"><div id="o_city_list"></div><input id="o_school" placeholder="Schule, z. B. Gymnasium Fürth" autocomplete="off" value="${esc(S.profile?.ort?.school||"")}" style="margin-top:8px"><div id="o_school_list"></div><div class="sub" style="margin:8px 0 12px">Stadt wählen, dann Schule suchen.</div><label class="exL">Bundesland</label>${schulSelect("sc_bl",SCH_BL,S.profile?.bundesland||"","bitte wählen")}<label class="exL">Schulart</label>${schulSelect("sc_ar",SCH_AR,S.profile?.schulart||"","bitte wählen")}<label class="exL">Klasse</label>${schulSelect("sc_kl",Array.from({length:13},(_,i)=>String(i+1)),S.profile?.klasse||"","bitte wählen")}<div class="row" style="margin-top:12px"><button class="btn w" data-a="ortSave">Speichern</button><button class="btn w" data-a="geoOrt" style="background:var(--glass-2);color:var(--tx);box-shadow:none">📍 Aktueller Standort</button></div>`))};
 A.geoOrt=()=>{
   if(!navigator.geolocation)return toast("Standort ist auf diesem Gerät nicht verfügbar");
   navigator.geolocation.getCurrentPosition(async pos=>{
@@ -2214,7 +2364,7 @@ A.geoOrt=()=>{
     }catch(e){toast("Standort konnte nicht zugeordnet werden")}
   },()=>toast("Standort nicht erlaubt oder nicht verfügbar"),{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
 };
-A.ortSave=async()=>{const city=$("#o_city").value.trim();if(!city)return toast("Bitte eine Stadt angeben");try{let c=ORT_PICK.city;if(!c){const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q="+encodeURIComponent(city));const j=await r.json();if(!j[0])return toast("Ort nicht gefunden");c={lat:+j[0].lat,lon:+j[0].lon,state:""}}const schoolName=$("#o_school").value.trim();await update(ref(db,`users/${key}/profile`),{ort:{city,school:schoolName,lat:c.lat,lon:c.lon,state:c.state||""}});Object.keys(AUS_CACHE).forEach(k=>delete AUS_CACHE[k]);ORT_PICK={city:null,school:null};toast("Ort gespeichert 📍");close();loadAusfall()}catch(e){fail(e)}};
+A.ortSave=async()=>{const city=$("#o_city").value.trim();if(!city)return toast("Bitte eine Stadt angeben");try{let c=ORT_PICK.city;if(!c){const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&q="+encodeURIComponent(city));const j=await r.json();if(!j[0])return toast("Ort nicht gefunden");c={lat:+j[0].lat,lon:+j[0].lon,state:""}}const schoolName=$("#o_school").value.trim();await update(ref(db,`users/${key}/profile`),{ort:{city,school:schoolName,lat:c.lat,lon:c.lon,state:c.state||""},bundesland:$("#sc_bl")?.value||"",schulart:$("#sc_ar")?.value||"",klasse:$("#sc_kl")?.value||"",schulAbgefragt:true});Object.keys(AUS_CACHE).forEach(k=>delete AUS_CACHE[k]);ORT_PICK={city:null,school:null};toast("Ort gespeichert 📍");close();loadAusfall()}catch(e){fail(e)}};
 
 /* ---------- Zähler für neue Antworten und Hinweise am Profil ---------- */
 let CUR=null,HINTS={},MELS={},MEL_SUB={};
