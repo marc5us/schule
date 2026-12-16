@@ -2046,9 +2046,9 @@ A.chatSend=async()=>{
   const previews=chatAtt.filter(a=>a.type==="image").map(a=>a.preview);
   const hasAudio=chatAtt.some(a=>a.type==="audio");
   t.value="";chatAtt=[];renderAtt();
-  const ub=chatMsg("u",q||"Anhang");
+  const ub=chatMsg("u",q||(hasAudio?"Sprachnachricht":"Anhang"));
   previews.forEach(src=>{const im=document.createElement("img");im.src=src;im.alt="Foto";ub.appendChild(im)});
-  if(hasAudio)ub.appendChild(document.createTextNode(q?" · Sprachnachricht":"Sprachnachricht"));
+  if(hasAudio&&q)ub.appendChild(document.createTextNode(" · Sprachnachricht"));
   const wait=thinkBubble();
   const done=()=>{wait._stop&&wait._stop();wait.classList.remove("think")};
   try{
