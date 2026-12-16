@@ -2012,6 +2012,7 @@ async function addAtt(file){
     if(file.type.startsWith("image/"))chatAtt.push(await shrinkImg(file));
     else if(file.type.startsWith("audio/")){
       const wav=await toWav(file);
+      if(wav.size<3000)return toast("Aufnahme ist leer. Bitte Mikrofon prüfen und noch einmal aufnehmen");
       chatAtt.push({type:"audio",mime:"audio/wav",name:"aufnahme.wav",data:await readB64(wav)});
     }else return toast("Bitte ein Foto oder eine Audiodatei wählen");
     renderAtt();
