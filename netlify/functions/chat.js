@@ -1,4 +1,4 @@
-// Netlify Function: KI-Assistent (Fragen), KI-Tipps (Noten) und KI-Zusammenfassung der Schulausfall-Prognose mit Google Gemini.
+// Netlify Function: KI-Assistent (Fragen mit Fotos und Audio), Bilderzeugung, KI-Tipps und KI-Zusammenfassung der Schulausfall-Prognose mit Google Gemini.
 const {createRemoteJWKSet, jwtVerify} = require("jose");
 
 const JWKS = createRemoteJWKSet(
@@ -6,7 +6,19 @@ const JWKS = createRemoteJWKSet(
 );
 const PROJECT_ID = "marc5us-schule";
 const ALLOWED = (process.env.ALLOWED_ORIGIN || "").split(",").map((x) => x.trim()).filter(Boolean);
-const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent";
+const GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
+const TEXT_MODEL = "gemini-3.5-flash-lite";
+const GEMINI_URL = GEMINI_BASE + TEXT_MODEL + ":generateContent";
+const IMAGE_MODEL = process.env.GEMINI_IMAGE_MODEL || "";
+
+// Limits (erhöht)
+const MAX_DATA = 60000;      // Zeichen Schülerdaten
+const MAX_HISTORY = 20;      // Nachrichten Verlauf
+const MAX_MESSAGE = 2000;    // Zeichen Frage
+const MAX_ATTACH = 4;        // Anhänge pro Frage
+const MAX_ATTACH_B64 = 7e6;  // Zeichen je Anhang (base64)
+const IMG_MIME = ["image/jpeg", "image/png", "image/webp"];
+const AUDIO_PREFIX = "audio/";
 
 const corsFor = (origin) => ({
   "Access-Control-Allow-Origin": ALLOWED.includes(origin) ? origin : ALLOWED[0] || "null",
@@ -20,13 +32,16 @@ const reply = (statusCode, obj) => ({
   headers: {...cors, "content-type": "application/json"},
   body: JSON.stringify(obj),
 });
+const textOf = (out) => (out.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
 
-const SYSTEM = `Du bist ein freundlicher Lern-Assistent in einer Schul-App für einen Schüler.
+const SYSTEM = `Du bist marc5us-AI, ein freundlicher Assistent in der Schul-App eines Schülers.
 Antworte auf Deutsch, kurz und verständlich.
-Du bekommst die Daten des Schülers als JSON (Fächer, Noten, offene Hausaufgaben, Klassenarbeiten).
+Du bekommst die Daten des Schülers als JSON (Name, Fächer, Noten, Hausaufgaben, Klassenarbeiten, Stundenplan).
 Beantworte Fragen zu diesen Daten genau und nenne Fach, Datum und Note, wenn danach gefragt wird.
 Fehlen Daten, sag das ehrlich, statt etwas zu erfinden.
 Noten: 1 ist die beste Note, 6 die schlechteste. Ein Durchschnitt wird mit Komma angegeben.
+Fotos und Audioaufnahmen kannst du ansehen beziehungsweise anhören und dazu antworten.
+Bilder kannst du auf Wunsch erstellen, wenn der Schüler danach fragt.
 Bei allgemeinen Fragen (Erklärungen, Lerntipps) hilfst du gern, bleibst aber beim Thema Schule und Lernen.`;
 
 const TIPS_RULES = `Du bekommst die Noten eines Schülers als JSON.
@@ -44,6 +59,20 @@ Schreibe eine kurze Zusammenfassung auf Deutsch in höchstens 4 Sätzen:
 Wenn "prognose" leer oder null ist, schreibe nur, dass gerade keine Prognose-Daten vorliegen.
 Erfinde nichts, was nicht in den Daten steht. Keine Einleitung, nur die Zusammenfassung.`;
 
+// Anhänge prüfen und in Gemini-Teile umwandeln
+function attachmentParts(list) {
+  const parts = [];
+  for (const a of (Array.isArray(list) ? list : []).slice(0, MAX_ATTACH)) {
+    const mime = String(a.mime || "");
+    const data = String(a.data || "");
+    if (!data || data.length > MAX_ATTACH_B64) continue;
+    if (IMG_MIME.includes(mime) || mime.startsWith(AUDIO_PREFIX)) {
+      parts.push({inlineData: {mimeType: mime, data}});
+    }
+  }
+  return parts;
+}
+
 exports.handler = async (event) => {
   const origin = event.headers.origin || event.headers.Origin || "";
   cors = corsFor(origin);
@@ -60,8 +89,31 @@ exports.handler = async (event) => {
     });
 
     const body = JSON.parse(event.body || "{}");
-    const data = JSON.stringify(body.context || {}).slice(0, 12000);
+    const data = JSON.stringify(body.context || {}).slice(0, MAX_DATA);
     const headers = {"x-goog-api-key": process.env.GEMINI_API_KEY, "content-type": "application/json"};
+
+    // Modus "image": Bild erzeugen
+    if (body.mode === "image") {
+      if (!IMAGE_MODEL) return reply(503, {error: "Bilderzeugung ist noch nicht eingerichtet"});
+      const prompt = String(body.prompt || "").slice(0, 1000).trim();
+      if (!prompt) return reply(400, {error: "Leere Bildbeschreibung"});
+      const r = await fetch(GEMINI_BASE + IMAGE_MODEL + ":generateContent", {
+        method: "POST",
+        headers,
+        body: JSON.stringify({
+          contents: [{role: "user", parts: [{text: prompt}]}],
+          generationConfig: {responseModalities: ["TEXT", "IMAGE"]},
+        }),
+      });
+      if (!r.ok) {
+        console.error("Gemini-Fehler (image)", r.status, await r.text());
+        return reply(502, {error: "Die Bilderzeugung ist gerade nicht erreichbar"});
+      }
+      const out = await r.json();
+      const img = (out.candidates?.[0]?.content?.parts || []).find((p) => p.inlineData);
+      if (!img) return reply(502, {error: "Kein Bild erstellt"});
+      return reply(200, {image: img.inlineData.data, mime: img.inlineData.mimeType, model: IMAGE_MODEL});
+    }
 
     // Modus "tips": KI-Lerntipps passend zu den Noten
     if (body.mode === "tips") {
@@ -77,9 +129,7 @@ exports.handler = async (event) => {
         console.error("Gemini-Fehler (tips)", r.status, await r.text());
         return reply(502, {error: "Die KI ist gerade nicht erreichbar"});
       }
-      const out = await r.json();
-      const text = (out.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
-      const tips = JSON.parse(text.replace(/```json|```/g, "").trim());
+      const tips = JSON.parse(textOf(await r.json()).replace(/```json|```/g, "").trim());
       if (!Array.isArray(tips) || !tips.length) throw new Error("Ungültige Antwort");
       return reply(200, {tips: tips.slice(0, 4).map((t) => String(t).slice(0, 400))});
     }
@@ -108,22 +158,23 @@ exports.handler = async (event) => {
         console.error("Gemini-Fehler (ausfall)", r.status, await r.text());
         return reply(502, {error: "Die KI ist gerade nicht erreichbar"});
       }
-      const out = await r.json();
-      const text = (out.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+      const text = textOf(await r.json());
       if (!text) throw new Error("Leere Antwort");
       return reply(200, {summary: text.slice(0, 800)});
     }
 
-    // Modus "Frage": Chat-Assistent
-    const message = String(body.message || "").slice(0, 1000).trim();
-    if (!message) return reply(400, {error: "Leere Frage"});
-    const history = (Array.isArray(body.history) ? body.history : []).slice(-8).map((h) => ({
+    // Modus "Frage": Chat-Assistent mit Fotos und Audio
+    const message = String(body.message || "").slice(0, MAX_MESSAGE).trim();
+    const files = attachmentParts(body.attachments);
+    if (!message && !files.length) return reply(400, {error: "Leere Frage"});
+    const history = (Array.isArray(body.history) ? body.history : []).slice(-MAX_HISTORY).map((h) => ({
       role: h.role === "assistant" ? "model" : "user",
-      parts: [{text: String(h.text || "").slice(0, 2000)}],
+      parts: [{text: String(h.text || "").slice(0, 4000)}],
     }));
+    const question = message || "Was siehst oder hörst du in der Anlage? Antworte hilfreich.";
     const contents = [
       ...history,
-      {role: "user", parts: [{text: `Daten des Schülers (JSON):\n${data}\n\nFrage: ${message}`}]},
+      {role: "user", parts: [...files, {text: `Daten des Schülers (JSON):\n${data}\n\nFrage: ${question}`}]}
     ];
     const r = await fetch(GEMINI_URL, {
       method: "POST",
@@ -131,16 +182,15 @@ exports.handler = async (event) => {
       body: JSON.stringify({
         systemInstruction: {parts: [{text: SYSTEM}]},
         contents,
-        generationConfig: {maxOutputTokens: 800, temperature: 0.4},
+        generationConfig: {maxOutputTokens: 1000, temperature: 0.4},
       }),
     });
     if (!r.ok) {
       console.error("Gemini-Fehler", r.status, await r.text());
       return reply(502, {error: "Die KI ist gerade nicht erreichbar"});
     }
-    const out = await r.json();
-    const text = (out.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
-    return reply(200, {reply: text || "Dazu habe ich gerade keine Antwort."});
+    const text = textOf(await r.json());
+    return reply(200, {reply: text || "Dazu habe ich gerade keine Antwort.", model: TEXT_MODEL});
   } catch (e) {
     console.error(e);
     if (e.code === "ERR_JWT_EXPIRED" || e.code === "ERR_JWS_INVALID" || e.code === "ERR_JWT_CLAIM_VALIDATION_FAILED") {
