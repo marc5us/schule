@@ -1,5 +1,6 @@
 // Netlify Function: KI-Assistent (Fragen mit Fotos und Audio), Bilderzeugung, KI-Tipps und KI-Zusammenfassung der Schulausfall-Prognose mit Google Gemini.
 const {createRemoteJWKSet, jwtVerify} = require("jose");
+const {askGroq} = require("./groq");
 
 const JWKS = createRemoteJWKSet(
   new URL("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com")
@@ -33,6 +34,28 @@ const reply = (statusCode, obj) => ({
   body: JSON.stringify(obj),
 });
 const textOf = (out) => (out.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("").trim();
+
+// Gemini-Aufruf für Text. Gibt den Text zurück, oder null, wenn Gemini nicht antwortet.
+async function tryGemini(url, headers, payload, label) {
+  try {
+    const r = await fetch(url, {method: "POST", headers, body: JSON.stringify(payload)});
+    if (r.ok) return textOf(await r.json());
+    console.error(`Gemini-Fehler (${label})`, r.status, await r.text());
+  } catch (e) {
+    console.error(`Gemini-Netzwerkfehler (${label})`, e.message);
+  }
+  return null;
+}
+
+// Groq-Fallback: gleiche Aufgabe, Verlauf im OpenAI-Format
+async function fallbackGroq(system, userText, history = []) {
+  const messages = [{role: "system", content: system}];
+  for (const h of history) {
+    messages.push({role: h.role === "model" ? "assistant" : "user", content: h.parts[0].text});
+  }
+  messages.push({role: "user", content: userText});
+  return askGroq(messages, {maxTokens: 1000, temperature: 0.4});
+}
 
 const SYSTEM = `Du bist marc5us-AI, ein freundlicher Assistent in der Schul-App eines Schülers.
 Antworte auf Deutsch, kurz und verständlich.
@@ -118,19 +141,12 @@ exports.handler = async (event) => {
 
     // Modus "tips": KI-Lerntipps passend zu den Noten
     if (body.mode === "tips") {
-      const r = await fetch(GEMINI_URL, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          contents: [{role: "user", parts: [{text: `${TIPS_RULES}\n\nDaten:\n${data}`}]}],
-          generationConfig: {responseMimeType: "application/json", maxOutputTokens: 600, temperature: 0.5},
-        }),
-      });
-      if (!r.ok) {
-        console.error("Gemini-Fehler (tips)", r.status, await r.text());
-        return reply(502, {error: "Die KI ist gerade nicht erreichbar"});
-      }
-      const tips = JSON.parse(textOf(await r.json()).replace(/```json|```/g, "").trim());
+      let raw = await tryGemini(GEMINI_URL, headers, {
+        contents: [{role: "user", parts: [{text: `${TIPS_RULES}\n\nDaten:\n${data}`}]}],
+        generationConfig: {responseMimeType: "application/json", maxOutputTokens: 600, temperature: 0.5},
+      }, "tips");
+      if (raw === null) raw = await fallbackGroq(TIPS_RULES, `Daten:\n${data}`);
+      const tips = JSON.parse(raw.replace(/```json|```/g, "").trim());
       if (!Array.isArray(tips) || !tips.length) throw new Error("Ungültige Antwort");
       return reply(200, {tips: tips.slice(0, 4).map((t) => String(t).slice(0, 400))});
     }
@@ -147,19 +163,11 @@ exports.handler = async (event) => {
         heute: String(ctx.heute || "").slice(0, 20),
         prognose: Array.isArray(ctx.prognose) ? ctx.prognose.slice(0, 3) : null,
       }).slice(0, 8000);
-      const r = await fetch(GEMINI_URL, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({
-          contents: [{role: "user", parts: [{text: `${AUSFALL_RULES}\n\nDaten:\n${ausData}`}]}],
-          generationConfig: {maxOutputTokens: 400, temperature: 0.2},
-        }),
-      });
-      if (!r.ok) {
-        console.error("Gemini-Fehler (ausfall)", r.status, await r.text());
-        return reply(502, {error: "Die KI ist gerade nicht erreichbar"});
-      }
-      const text = textOf(await r.json());
+      let text = await tryGemini(GEMINI_URL, headers, {
+        contents: [{role: "user", parts: [{text: `${AUSFALL_RULES}\n\nDaten:\n${ausData}`}]}],
+        generationConfig: {maxOutputTokens: 400, temperature: 0.2},
+      }, "ausfall");
+      if (text === null) text = await fallbackGroq(AUSFALL_RULES, `Daten:\n${ausData}`);
       if (!text) throw new Error("Leere Antwort");
       return reply(200, {summary: text.slice(0, 800)});
     }
@@ -180,21 +188,20 @@ exports.handler = async (event) => {
       ...history,
       {role: "user", parts: [...files, {text: `Daten des Schülers (JSON):\n${data}\n\nFrage: ${question}`}]}
     ];
-    const r = await fetch(GEMINI_URL, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        systemInstruction: {parts: [{text: SYSTEM}]},
-        contents,
-        generationConfig: {maxOutputTokens: 1000, temperature: 0.4},
-      }),
-    });
-    if (!r.ok) {
-      console.error("Gemini-Fehler", r.status, await r.text());
-      return reply(502, {error: "Die KI ist gerade nicht erreichbar"});
+    const payload = {
+      systemInstruction: {parts: [{text: SYSTEM}]},
+      contents,
+      generationConfig: {maxOutputTokens: 1000, temperature: 0.4},
+    };
+    let text = await tryGemini(GEMINI_URL, headers, payload, "Frage");
+    let model = TEXT_MODEL;
+    if (text === null) {
+      // Groq kann keine Fotos oder Audio verarbeiten, daher nur bei reinen Textfragen
+      if (files.length) return reply(502, {error: "Die KI ist gerade nicht erreichbar"});
+      text = await fallbackGroq(SYSTEM, `Daten des Schülers (JSON):\n${data}\n\nFrage: ${question}`, history);
+      model = "groq";
     }
-    const text = textOf(await r.json());
-    return reply(200, {reply: text || "Dazu habe ich gerade keine Antwort.", model: TEXT_MODEL});
+    return reply(200, {reply: text || "Dazu habe ich gerade keine Antwort.", model});
   } catch (e) {
     console.error(e);
     if (e.code === "ERR_JWT_EXPIRED" || e.code === "ERR_JWS_INVALID" || e.code === "ERR_JWT_CLAIM_VALIDATION_FAILED") {
