@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#070a16">
 <title>marc5us Schule</title>
-<meta name="build" content="3.9.79">
+<meta name="build" content="3.9.80">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icons/favicon.ico" sizes="any"><link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2509,7 +2509,7 @@ A.exPdf=async()=>{
   }catch(e){toast("PDF konnte nicht erstellt werden")}
 };
 /* ---------- KI-Assistent ---------- */
-const CHAT_URL=EX_URL.replace("generate-exercises","chat");
+const CHAT_URL="https://schule-tan-xi.vercel.app/api/chat";
 let chatHist=[],chatCount=0;
 function chatContext(){
   const faecher=subs().map(([,s])=>({
