@@ -12,8 +12,8 @@
 @container pg (min-width:900px){.pg-days{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pg-days>*{animation:pgUp .55s var(--e,cubic-bezier(.16,1,.3,1)) both}
 .pg-days>:nth-child(2){animation-delay:.07s}.pg-days>:nth-child(3){animation-delay:.14s}
-.pg-day{position:relative;overflow:hidden;min-width:0;padding:18px 18px 16px 22px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 15%,transparent),transparent 62%),var(--glass-2);border:1px solid var(--gbd);border-left:6px solid var(--c);box-shadow:inset 0 1px 0 var(--gin),var(--shadow)}
-.pg-day::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c);border-radius:24px 0 0 24px}
+.pg-day{position:relative;overflow:hidden;min-width:0;padding:18px 18px 16px 24px;border-radius:24px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 15%,transparent),transparent 62%),var(--glass-2);border:1px solid var(--gbd);box-shadow:inset 0 1px 0 var(--gin),var(--shadow)}
+.pg-day::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c);border-radius:0}
 .pg-dayhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
 .pg-dayhead b{font-size:1.02rem;color:var(--tx);overflow-wrap:anywhere}
 .pg-dayhead span{font-size:.85rem;font-weight:800}
