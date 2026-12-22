@@ -1477,7 +1477,7 @@ async function migrateLegacy(n,p,old){
 }
 function showLogin(){$("#splash").style.display="none";$("#login").style.display="flex";$("#app").style.display="none";close();mode=key=null}
 function start(k,m){
-  if(off)off();key=k;mode=m;$("#login").style.display="none";$("#app").style.display="grid";anim=true;$("#splash")?.style.display="none";
+  if(off)off();key=k;mode=m;$("#login").style.display="none";$("#app").style.display="grid";anim=true;{const sp=$("#splash");if(sp)sp.style.display="none"}
   off=onValue(ref(db,"users/"+k),s=>{S=s.val()||{};supBar();const hasSubs=S.content&&S.content.subjects&&Object.keys(S.content.subjects).length;if(!hasSubs){onboard();return}if(lock){lock=false;close()}render();wowPop()},fail);
 }
 onAuthStateChanged(auth,u=>{if(migrating)return;user=u;if(u)start(u.uid,"auth");else{if(off){try{off()}catch(e){}off=null}if(mode!=="legacy")showLogin()}});
