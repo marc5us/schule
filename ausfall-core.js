@@ -18,12 +18,12 @@ export const STAT = {
   ausfall: ["fällt aus", "#ef4444"],
   sehr: ["sehr wahrscheinlich", "#f97316"],
   moeglich: ["möglich", "#eab308"],
-  unwahrscheinlich: ["unwahrscheinlich", "#22c55e"],
-  kein: ["fällt nicht aus", "#22c55e"],
+  unwahrscheinlich: ["unwahrscheinlich", "#4ade80"],
+  kein: ["fällt nicht aus", "#16a34a"],
   frei: ["kein Schulbetrieb", "#64748b"],
 };
 const KEYS = Object.keys(STAT);
-const SCHOOL_H = [7, 8, 9, 10, 11, 12, 13];
+const SCHOOL_H = [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const BL_CODE = { "baden-württemberg":"BW","bayern":"BY","berlin":"BE","brandenburg":"BB","bremen":"HB","hamburg":"HH","hessen":"HE","mecklenburg-vorpommern":"MV","niedersachsen":"NI","nordrhein-westfalen":"NW","rheinland-pfalz":"RP","saarland":"SL","sachsen":"SN","sachsen-anhalt":"ST","schleswig-holstein":"SH","thüringen":"TH" };
 const blCode = v => { const t = String(v || "").trim(); if (!t) return ""; if (t.length === 2) return t.toUpperCase(); return BL_CODE[t.toLowerCase()] || ""; };
 
@@ -39,24 +39,39 @@ export const normFerien = arr => (Array.isArray(arr) ? arr : []).map(f => ({
 async function loadFrei(db, bl) {
   const y = new Date().getFullYear();
   const out = { feiertage: {}, ferien: [] };
-  await Promise.all([y, y + 1].map(async yr => {
-    try {
-      const j = await fetch(`https://feiertage-api.de/api/?jahr=${yr}&nur_land=${bl || "NATIONAL"}`).then(r => r.json());
-      for (const [name, v] of Object.entries(j || {})) if (v && v.datum) out.feiertage[v.datum] = name;
-    } catch (e) {}
+  // Feiertage: get.api-feiertage.de (Bundesland-Kürzel klein, z. B. by)
+  try {
+    const q = `years=${y},${y + 1}` + (bl ? `&states=${bl.toLowerCase()}` : "&all_states=1");
+    const j = await fetch(`https://get.api-feiertage.de/?${q}`).then(r => r.json());
+    (j.FEIERTAGE || []).forEach(f => { if (f.date) out.feiertage[String(f.date).slice(0, 10)] = f.fname || "Feiertag"; });
+  } catch (e) {}
+  // Schulferien: zuerst eigene Datenbank, sonst openholidaysapi.org
+  for (const yr of [y, y + 1]) {
+    let got = [];
     if (bl) {
+      try { const snap = await get(ref(db, `schulausfall/ferien/${bl}/${yr}`)); got = normFerien(snap.val()); } catch (e) {}
+    }
+    if (!got.length && bl) {
       try {
-        const snap = await get(ref(db, `schulausfall/ferien/${bl}/${yr}`));
-        out.ferien.push(...normFerien(snap.val()));
+        const url = `https://openholidaysapi.org/SchoolHolidays?countryIsoCode=DE&subdivisionCode=DE-${bl}&validFrom=${yr}-01-01&validTo=${yr}-12-31&languageIsoCode=DE`;
+        const arr = await fetch(url).then(r => r.json());
+        got = normFerien((Array.isArray(arr) ? arr : []).map(f => ({
+          start: f.startDate, end: f.endDate,
+          name: (f.name || []).find(n => n.language === "DE")?.text || (f.name || [])[0]?.text || "Ferien",
+        })));
       } catch (e) {}
     }
-  }));
+    out.ferien.push(...got);
+  }
   return out;
 }
 
 export async function loadPrognose(db, o) {
   const to = new Date(Date.now() + 9 * 864e5);
   const bl = blCode(o.bundesland);
+  const om = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lon}&hourly=relative_humidity_2m,sunshine_duration,cloud_cover&timezone=Europe%2FBerlin&forecast_days=10`).then(r => r.json()).catch(() => null);
+  const omMap = {};
+  if (om && om.hourly && om.hourly.time) om.hourly.time.forEach((t, i) => { omMap[t.slice(0, 13)] = { rh: om.hourly.relative_humidity_2m?.[i], sun: om.hourly.sunshine_duration?.[i], cc: om.hourly.cloud_cover?.[i] }; });
   const [w, a, sa, sb, fr] = await Promise.all([
     fetch(`https://api.brightsky.dev/weather?lat=${o.lat}&lon=${o.lon}&date=${isoD(new Date())}&last_date=${isoD(to)}&tz=Europe/Berlin`).then(r => r.json()),
     fetch(`https://api.brightsky.dev/alerts?lat=${o.lat}&lon=${o.lon}`).then(r => r.json()),
@@ -79,6 +94,15 @@ export async function loadPrognose(db, o) {
     const prSum = hrs.reduce((s, x) => s + (x.precipitation || 0), 0);
     const gusts = hrs.map(x => x.wind_gust ?? x.wind_speed).filter(x => x != null);
     const windMax = gusts.length ? Math.max(...gusts) : null;
+    // Feuchte, Sonne und Bewölkung aus Open-Meteo ergänzen, falls Bright Sky sie nicht liefert
+    hrs.forEach(h => {
+      const d = new Date(h.timestamp), k = isoD(d) + "T" + String(d.getHours()).padStart(2, "0");
+      const m = omMap[k];
+      if (!m) return;
+      if (h.relative_humidity == null && m.rh != null) h.relative_humidity = m.rh;
+      if (m.sun != null) h.sunshine = m.sun / 60;
+      if (h.cloud_cover == null && m.cc != null) h.cloud_cover = m.cc;
+    });
     const school = hrs.filter(x => SCHOOL_H.includes(new Date(x.timestamp).getHours()));
     const glatte = school.some(x => x.temperature != null && x.temperature <= 1 && ((x.precipitation || 0) > 0 || ["sleet", "snow"].includes(x.condition)));
     const start = new Date(ds + "T00:00:00").getTime(), end = start + 864e5;
@@ -117,9 +141,20 @@ function manualHtml(m) {
   const extra = [m.stunden ? "Stunden: " + m.stunden : "", m.klassen ? "Klassen: " + m.klassen : ""].filter(Boolean).join(" · ");
   return `<div class="pg-manual" style="--m:${col}"><div class="pg-mtag" style="color:${col}">${esc(lbl.toUpperCase())} · ${esc(m.src)}</div><b>${esc(m.titel || "Unterricht fällt aus")}</b>${text ? `<div style="margin-top:4px;line-height:1.45">${esc(text)}</div>` : ""}<div class="pg-sub">${m.datum ? esc(dayLbl(m.datum)) : ""}${extra ? (m.datum ? " · " : "") + esc(extra) : ""}</div></div>`;
 }
+function tempChart(hrs) {
+  const t = hrs.filter(x => x.temperature != null);
+  if (t.length < 2) return "";
+  const W = 300, H = 96, p = 16;
+  const vals = t.map(x => x.temperature);
+  const mn = Math.min(...vals), mx = Math.max(...vals), span = (mx - mn) || 1;
+  const X = i => p + i * (W - 2 * p) / (t.length - 1), Y = v => 14 + (H - 34) - (v - mn) / span * (H - 34);
+  const pts = t.map((x, i) => X(i) + "," + Y(x.temperature)).join(" ");
+  const dots = t.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.temperature)}" r="3.5" fill="#38bdf8"><title>${hhmm(new Date(x.timestamp))}: ${num(x.temperature, 0)} °C</title></circle><text x="${X(i)}" y="${H - 4}" font-size="9" text-anchor="middle" fill="currentColor" opacity=".65">${new Date(x.timestamp).getHours()}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Temperaturverlauf" style="margin-top:10px;color:var(--mu)"><defs><linearGradient id="pgT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38bdf8" stop-opacity=".35"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></linearGradient></defs><polygon points="${X(0)},${H - 18} ${pts} ${X(t.length - 1)},${H - 18}" fill="url(#pgT)"/><polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round"/>${dots}<text x="${p}" y="10" font-size="10" fill="currentColor" opacity=".75">Max ${num(mx, 0)} °C · Min ${num(mn, 0)} °C</text></svg>`;
+}
 function hourTable(hrs) {
   if (!hrs.length) return '<div class="pg-sub">Keine Stundenwerte verfügbar.</div>';
-  return `<div class="pg-wrapx"><table class="pg-table"><tr><th>Uhr</th><th>Temp.</th><th>Regen</th><th>Wind</th><th>Böen</th><th>Wetter</th></tr>${hrs.map(x => `<tr><td>${hhmm(new Date(x.timestamp))}</td><td>${num(x.temperature, 0)} °C</td><td>${num(x.precipitation)} mm</td><td>${num(x.wind_speed, 0)} km/h</td><td>${num(x.wind_gust ?? x.wind_speed, 0)} km/h</td><td>${esc(COND[x.condition] || "–")}</td></tr>`).join("")}</table></div>`;
+  return `<div class="pg-wrapx"><table class="pg-table"><tr><th>Uhr</th><th>Temp.</th><th>Regen</th><th>Wind</th><th>Böen</th><th>Feuchte</th><th>Bewölkung</th><th>Wetter</th></tr>${hrs.map(x => `<tr><td>${hhmm(new Date(x.timestamp))}</td><td>${num(x.temperature, 0)} °C</td><td>${num(x.precipitation)} mm</td><td>${num(x.wind_speed, 0)} km/h</td><td>${num(x.wind_gust ?? x.wind_speed, 0)} km/h</td><td>${num(x.relative_humidity, 0)} %</td><td>${num(x.cloud_cover, 0)} %</td><td>${esc(COND[x.condition] || "–")}</td></tr>`).join("")}</table></div>`;
 }
 
 // Darstellung: gleiche Karten überall
@@ -127,13 +162,19 @@ export function renderPrognose(root, o, data, opts = {}) {
   const { days, updated, weekend } = data;
   const compact = !!opts.compact;
   const title = (o.school ? o.school + " · " : "") + o.city;
-  const tags = days.map(x => { const [l, c] = STAT[x.cls]; return `<span class="pg-tag" style="color:${c}">${dayLbl(x.ds).split(",")[0]}: ${l}</span>`; }).join("");
+  const tags = days.map(x => { const [l, c] = STAT[x.cls]; return `<span class="pg-tag" style="--c:${c};color:${c}">${dayLbl(x.ds).split(",")[0]}: ${l}</span>`; }).join("");
   const cards = days.map(x => {
     const [l, c] = STAT[x.cls];
     const wx = [x.al.length ? `${x.al.length} Warnung(en)` : "keine Warnung", x.glatte ? "" : ""].filter(Boolean).join(" · ");
+    // Sonne: Minuten je Stunde. Ohne Messwerte bleibt es leer statt 0.
+    const sunV = x.school.map(h => h.sunshine).filter(v => v != null);
+    const sunH = sunV.length ? sunV.reduce((a, b) => a + b, 0) / 60 : null;
+    // Luftfeuchte: direkt aus den Daten, sonst aus Temperatur und Taupunkt berechnet
+    const rhOf = (t, td) => 100 * Math.exp(17.625 * td / (243.04 + td)) / Math.exp(17.625 * t / (243.04 + t));
+    const humV = x.school.map(h => h.relative_humidity != null ? h.relative_humidity : (h.dew_point != null && h.temperature != null ? rhOf(h.temperature, h.dew_point) : null)).filter(v => v != null);
+    const hum = humV.length ? humV.reduce((a, b) => a + b, 0) / humV.length : null;
     const det = [x.tmin != null ? `Tiefstwert ${num(x.tmin, 0)} °C` : "", `Niederschlag ${num(x.prSum)} mm`, x.windMax != null ? `Böen bis ${Math.round(x.windMax)} km/h` : ""].filter(Boolean).join(" · ");
-    return `<div class="pg-day" style="--t:${c}">
-      <span class="pg-bar" style="background:${c}"></span>
+    return `<div class="pg-day" style="--c:${c}">
       <div class="pg-dayhead"><b>${dayLbl(x.ds)}</b><span style="color:${c};font-weight:700">${l}</span></div>
       <div class="pg-sub" style="margin-top:6px;line-height:1.45">${esc(x.why)}</div>
       <div class="pg-tiles">
@@ -141,10 +182,12 @@ export function renderPrognose(root, o, data, opts = {}) {
         <div class="pg-tile"><small>Niederschlag</small><b>${num(x.prSum)} mm</b></div>
         <div class="pg-tile"><small>Böen max.</small><b>${num(x.windMax, 0)} km/h</b></div>
         <div class="pg-tile"><small>Wetterlage</small><b>${esc(wx)}</b></div>
+        <div class="pg-tile"><small>Sonne (6–16 Uhr)</small><b>${sunH != null ? num(sunH, 1) + " h" : "keine Daten"}</b></div>
+        <div class="pg-tile"><small>Luftfeuchte Ø</small><b>${hum != null ? num(hum, 0) + " %" : "–"}</b></div>
       </div>
       ${x.al.map(alertHtml).join("")}
       ${x.mans.map(manualHtml).join("")}
-      ${compact ? "" : `<details class="pg-details"><summary>Stundenwerte während der Schulzeit (7–13 Uhr)</summary>${hourTable(x.school)}</details><div class="pg-sub" style="font-size:.75rem;margin-top:6px">${det}</div>`}
+      ${compact ? "" : `<details class="pg-details"><summary>Stundenwerte während der Schulzeit (6–16 Uhr)</summary>${tempChart(x.school)}${hourTable(x.school)}</details><div class="pg-sub" style="font-size:.75rem;margin-top:6px">${det}</div>`}
     </div>`;
   }).join("");
   root.innerHTML = `<div class="pg-root">
