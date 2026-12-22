@@ -1057,7 +1057,7 @@ async function load(){
   $("where").textContent=(ORT.school?ORT.school+" · ":"")+ORT.city;
   $("pg").innerHTML='<div class="c"><div class="sub">Lade …</div></div>';
   $("portalBox").hidden=!!(PROFIL.bundesland&&PROFIL.bundesland!=="Bayern");
-  try{const d=await loadPrognose(db,{...ORT,bundesland:PROFIL.bundesland||""});renderPrognose($("pg"),ORT,d);ausAi(d);wxNow(ORT)}
+  try{const d=await loadPrognose(db,{...ORT,bundesland:PROFIL.bundesland||""});renderPrognose($("pg"),ORT,d);ausAi(d);try{window.wxNow&&window.wxNow(ORT)}catch(e){console.warn(e)}}
   catch(e){$("pg").innerHTML='<div class="c"><div class="sub">Prognose gerade nicht erreichbar. Versuch es später nochmal.</div></div>'}
 }
 function openSetup(){
@@ -1214,6 +1214,7 @@ onAuthStateChanged(auth,async u=>{USER=u;ORT=await loadOrt();PROFIL=await loadPr
     if(mode){spawn(mode);if(!raf){last=0;raf=requestAnimationFrame(loop)}}
     else{cancelAnimationFrame(raf);raf=0;parts=[];cx.clearRect(0,0,W,H)}
   };
+})();
 </script>
 </body>
 </html>
