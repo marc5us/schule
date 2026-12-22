@@ -3678,7 +3678,7 @@ function heroInk(c,m){if(!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c||''))return m==
   // Ränder und Browser-Leiste folgen immer dem aktuellen Design
   const syncChrome=()=>{try{const bg=getComputedStyle(r).getPropertyValue('--bg').trim()||'#050914';r.style.backgroundColor=bg;if(document.body)document.body.style.backgroundColor=bg;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=bg}catch(e){}};
   window.syncChrome=syncChrome;
-  r.classList.remove('xmas');try{localStorage.setItem('marc5us_xmas','0')}catch(e){}
+  r.classList.remove('xmas');
   r.dataset.theme=localStorage.getItem('theme')==='dark'?'dark':'light';syncChrome();
   window.xSetTheme=function(light){r.dataset.theme=light?'light':'dark';syncChrome();
     try{localStorage.setItem('theme',light?'light':'dark')}catch(e){}
