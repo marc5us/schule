@@ -3678,7 +3678,7 @@ function heroInk(c,m){if(!/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(c||''))return m==
   // Ränder und Browser-Leiste folgen immer dem aktuellen Design
   const syncChrome=()=>{try{const bg=getComputedStyle(r).getPropertyValue('--bg').trim()||'#050914';r.style.backgroundColor=bg;if(document.body)document.body.style.backgroundColor=bg;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=bg}catch(e){}};
   window.syncChrome=syncChrome;
-  r.classList.remove('xmas');
+  r.classList.remove('xmas');try{localStorage.setItem('marc5us_xmas','0')}catch(e){}
   r.dataset.theme=localStorage.getItem('theme')==='dark'?'dark':'light';syncChrome();
   window.xSetTheme=function(light){r.dataset.theme=light?'light':'dark';syncChrome();
     try{localStorage.setItem('theme',light?'light':'dark')}catch(e){}
@@ -3908,5 +3908,55 @@ kick();
 </script>
 
 
+<style id="wartCss">
+#wartOv{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(5,9,20,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif}
+#wartOv.on{display:flex;animation:wartUp .45s cubic-bezier(.16,1,.3,1)}
+@keyframes wartUp{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+#wartBox{width:100%;max-width:470px;max-height:calc(100dvh - 32px);overflow:auto;text-align:center;background:#fff;color:#0b1f3a;border-radius:24px;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+html[data-theme=dark] #wartBox{background:#0f1a2e;color:#eef4ff}
+#wartBox .wpill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:999px;margin-bottom:10px;color:#c62828;background:rgba(198,40,40,.11)}
+#wartBox.ok .wpill{color:#15803d;background:rgba(22,163,74,.14)}
+html[data-theme=dark] #wartBox .wpill{color:#ff6b6b;background:rgba(255,107,107,.15)}
+html[data-theme=dark] #wartBox.ok .wpill{color:#4ade80;background:rgba(74,222,128,.15)}
+#wartBox h2{font-size:1.25rem;font-weight:800;letter-spacing:-.01em;line-height:1.25;margin:0 0 12px;color:inherit}
+#wartBox p{color:#3f5a7e;line-height:1.5;margin:0 0 9px;font-size:.92rem}
+html[data-theme=dark] #wartBox p{color:#a9bdd9}
+#wartBox .wsig{font-weight:700;color:inherit;margin-top:10px}
+#wartBox .wcontact{margin-top:14px;font-size:.84rem;color:#3f5a7e}
+html[data-theme=dark] #wartBox .wcontact{color:#a9bdd9}
+#wartBox .wcontact a{color:#1565e0;font-weight:700}
+#wartBox button{margin-top:14px;background:linear-gradient(135deg,#1565e0,#27a8f0,#6366f1);color:#fff;border:0;border-radius:16px;padding:12px 22px;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:0 8px 24px rgba(59,130,246,.4)}
+</style>
+<script id="wartJs">
+(()=>{
+  // ===== Wartungs-Popup steuern =====
+  // modus: "wartung" = Seite gesperrt mit Wartungs-Hinweis
+  //        "online"  = einmaliges Popup "wieder online" (pro Browser nur einmal, Schlüssel = id)
+  //        null      = nichts anzeigen
+  const WARTUNG={modus:"online",id:"wieder-online-2026-12-22",bis:"Dienstag, 22. Dezember 2026, 20:00 Uhr"};
+  const ov=document.createElement("div");ov.id="wartOv";document.body.appendChild(ov);
+  const show=(cls,html)=>{ov.innerHTML=`<div id="wartBox" class="${cls}" role="dialog" aria-modal="true">${html}</div>`;ov.classList.add("on")};
+  if(WARTUNG.modus==="wartung"){
+    show("",`<div class="wpill">Notfall-Wartung</div>
+      <h2>Vorübergehende Abschaltung aufgrund einer gravierenden Störung</h2>
+      <p>Aktuell liegt eine schwerwiegende technische Störung mit einer kritischen Sicherheitslücke vor. Zum Schutz aller Nutzer wurde die Anwendung vorsorglich abgeschaltet.</p>
+      <p>Wir beheben das Problem mit höchster Priorität. Nach aktuellem Stand sind deine Daten nicht betroffen und bleiben erhalten. Voraussichtlich wieder erreichbar: <b>${WARTUNG.bis}</b>.</p>
+      <p>Vielen Dank für dein Verständnis.</p>
+      <p class="wsig">gez. Marc Chmelnizki – Inhaber marc5us Schule</p>
+      <div class="wcontact">Kontakt: <a href="mailto:info.marc5us@gmail.com">info.marc5us@gmail.com</a></div>`);
+  }else if(WARTUNG.modus==="online"){
+    const key="wartung_online_"+WARTUNG.id;
+    let gesehen=false;try{gesehen=!!localStorage.getItem(key)}catch(e){}
+    if(!gesehen){
+      show("ok",`<div class="wpill">Wieder online</div>
+        <h2>Die Schule ist wieder erreichbar</h2>
+        <p>Die Störung ist behoben. Alle Funktionen stehen wieder zur Verfügung. Deine Daten sind unverändert.</p>
+        <p>Danke für deine Geduld.</p>
+        <button id="wartOk" type="button">Verstanden</button>`);
+      document.getElementById("wartOk").onclick=()=>{ov.classList.remove("on");try{localStorage.setItem(key,"1")}catch(e){}};
+    }
+  }
+})();
+</script>
 </body>
 </html>
