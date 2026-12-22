@@ -3885,5 +3885,52 @@ new ResizeObserver(()=>{if(drag||pid)return;const i=onIdx();if(!tabs[i]||!tabs[i
 kick();
 })();
 </script>
+
+<script>
+/* Kontrast-Wächter: setzt Textfarben auf Lesbarkeit, abhängig vom echten Hintergrund (Light/Dark, Karten, Hover) */
+(function(){
+  function parse(c){const m=c&&c.match(/rgba?\(([^)]+)\)/);if(!m)return null;const v=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}}
+  function lum(c){const f=x=>{x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)}
+  function cr(a,b){const l1=lum(a),l2=lum(b);return (Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05)}
+  function bgOf(el){
+    let e=el;
+    while(e&&e.nodeType===1){
+      const cs=getComputedStyle(e);
+      const c=parse(cs.backgroundColor);
+      if(c&&c.a>=.5){ // undurchsichtig genug
+        return {r:c.r,g:c.g,b:c.b};
+      }
+      e=e.parentElement;
+    }
+    const dark=document.documentElement.getAttribute("data-theme")!=="light";
+    return dark?{r:7,g:12,b:24}:{r:238,g:244,b:255};
+  }
+  function fix(){
+    const els=document.querySelectorAll("body *:not(svg):not(svg *):not(script):not(style)");
+    els.forEach(el=>{
+      if(el.hasAttribute("data-cf")){el.style.removeProperty("color");el.removeAttribute("data-cf")}
+      let hasText=false;for(const n of el.childNodes){if(n.nodeType===3&&n.textContent.trim()){hasText=true;break}}
+      if(!hasText)return;
+      const txt=parse(getComputedStyle(el).color);if(!txt)return;
+      const bg=bgOf(el);
+      if(cr(txt,bg)>=4.5)return;
+      const white={r:255,g:255,b:255},ink={r:11,g:31,b:58};
+      const pick=cr(white,bg)>=cr(ink,bg)?"#ffffff":"#0b1f3a";
+      el.style.setProperty("color",pick,"important");
+      el.setAttribute("data-cf","1");
+    });
+  }
+  let t=null;
+  function sched(){clearTimeout(t);t=setTimeout(()=>requestAnimationFrame(fix),120)}
+  const mo=new MutationObserver(sched);
+  function start(){
+    mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","data-theme"]});
+    mo.observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+    ["pointerdown","pointerup","pointerleave","pointerenter","focusin","focusout","transitionend","click"].forEach(ev=>document.addEventListener(ev,sched,true));
+    fix();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+})();
+</script>
 </body>
 </html>
