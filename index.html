@@ -2207,8 +2207,9 @@ A.ptest=async()=>{if(!("Notification" in window))return toast("Dieser Browser un
   if(Notification.permission==="default")await Notification.requestPermission();
   if(Notification.permission!=="granted"){pushS();return toast("Benachrichtigungen sind blockiert – bitte in den Einstellungen erlauben")}
   if(mode!=="auth")return toast("Der Test funktioniert nur mit einem angemeldeten Konto");
-  await registerPush();
-  if(!localStorage.getItem("marc5us_fcm"))return toast("Dieses Gerät ist noch nicht angemeldet. Bitte Speichern drücken und erneut versuchen.");
+  localStorage.removeItem("marc5us_fcm");
+  const why=await registerPush();
+  if(!localStorage.getItem("marc5us_fcm"))return toast("Nicht angemeldet: "+(why||"unbekannter Grund")+" (Details in der Konsole)");
   await set(ref(db,`users/${key}/pushRequests/t_${Date.now()}`),{ts:Date.now()});
   toast("Test gesendet – kommt in etwa einer Minute auf allen angemeldeten Geräten");
 };
@@ -2435,15 +2436,31 @@ async function syncPush(){
   if(mode==="auth")await registerPush();
 }
 async function registerPush(){
+  let why="";
   try{
-    if(!user||!("Notification" in window)||Notification.permission!=="granted"||VAPID.startsWith("DEIN")||!(await isSupported())||!swReg)return;
-    const m=getMessaging(app);
-    const t=await getToken(m,{vapidKey:VAPID,serviceWorkerRegistration:swReg});
-    if(!t)return;
-    await set(ref(db,`users/${key}/pushTokens/${t.replace(/[^A-Za-z0-9_-]/g,"").slice(-120)}`),{token:t,ts:Date.now()});
-    localStorage.setItem("marc5us_fcm","1");
-    if(!fcmListening){fcmListening=true;onMessage(m,p=>{const d={...(p.data||{}),...(p.notification||{})};notify(d.title||"marc5us Schule",d.body||"");set(ref(db,`users/${key}/pushTokens/${t.replace(/[^A-Za-z0-9_-]/g,"").slice(-120)}/recv`),Date.now()).catch(()=>{})})}
-  }catch(e){console.log("Push-Anmeldung:",e)}
+    if(!user){why="kein Konto angemeldet (bitte einmal ausloggen und wieder einloggen oder Konto umstellen)"}
+    else if(!("Notification" in window)){why="dieser Browser kennt keine Benachrichtigungen"}
+    else if(Notification.permission!=="granted"){why="Benachrichtigungen sind nicht erlaubt ("+Notification.permission+")"}
+    else if(VAPID.startsWith("DEIN")){why="Push-Schlüssel fehlt in der App"}
+    else if(!(await isSupported())){why="Push wird von diesem Browser nicht unterstützt (iPhone: App vom Home-Bildschirm öffnen, iOS 16.4 oder neuer)"}
+    else{
+      if(!swReg&&"serviceWorker" in navigator){swReg=await navigator.serviceWorker.ready.catch(()=>null)}
+      if(!swReg){why="Hintergrunddienst (sw.js) ist nicht aktiv"}
+      else{
+        const m=getMessaging(app);
+        const t=await getToken(m,{vapidKey:VAPID,serviceWorkerRegistration:swReg});
+        if(!t){why="Firebase hat kein Gerätekennzeichen geliefert"}
+        else{
+          await set(ref(db,`users/${key}/pushTokens/${t.replace(/[^A-Za-z0-9_-]/g,"").slice(-120)}`),{token:t,ts:Date.now()});
+          localStorage.setItem("marc5us_fcm","1");
+          if(!fcmListening){fcmListening=true;onMessage(m,p=>{const d={...(p.data||{}),...(p.notification||{})};notify(d.title||"marc5us Schule",d.body||"");set(ref(db,`users/${key}/pushTokens/${t.replace(/[^A-Za-z0-9_-]/g,"").slice(-120)}/recv`),Date.now()).catch(()=>{})})}
+        }
+      }
+    }
+  }catch(e){why="Fehler: "+((e&&(e.code||e.message))||String(e))}
+  if(why)console.log("Push-Anmeldung:",why);
+  window.pushWhy=why;
+  return why;
 }
 if("Notification" in window&&Notification.permission==="granted")setTimeout(registerPush,2500);
 // Berechtigungsstatus dieses Geräts melden (bei jedem Öffnen der App)
