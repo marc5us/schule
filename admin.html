@@ -191,6 +191,8 @@ textarea{min-height:96px;resize:vertical}
         <button data-v="ausfall" class="on">📅 Ausfall</button>
         <button data-v="meldungen">💬 Meldungen<span id="cntNew"></span></button>
         <button data-v="konten">👥 Konten</button>
+        <button data-v="wartung">🛠 Wartung</button>
+        <button data-v="noten">📝 Noten</button>
       </nav>
       <div class="topR">
         <a class="btn ghost" href="/" style="text-decoration:none">Startseite</a>
@@ -262,6 +264,37 @@ textarea{min-height:96px;resize:vertical}
       </div>
     </section>
 
+    <!-- WARTUNG -->
+    <section id="v_wartung" class="view" hidden>
+      <div class="card">
+        <h2>Wartungsseite und Popup</h2>
+        <p class="sub">Alles hier erscheint auf der Startseite und auf der Wartungsseite. Nach dem Speichern wirkt es sofort.</p>
+        <label>Modus
+          <select id="w_modus"><option value="aus">Aus (nichts anzeigen)</option><option value="wartung">Wartung (Seite gesperrt)</option><option value="online">Wieder online (Popup einmal)</option></select>
+        </label>
+        <label>Status-Schild<input id="w_status" placeholder="z. B. Notfall-Wartung"></label>
+        <label>Überschrift<input id="w_titel"></label>
+        <label>Text<textarea id="w_text" rows="5"></textarea></label>
+        <label>Datum / Zeitangabe<input id="w_datum" placeholder="z. B. Dienstag, 22. Dezember 2026, 20:15 Uhr"></label>
+        <label>Signatur<input id="w_sig"></label>
+        <label>Kontakt-E-Mail<input id="w_kontakt"></label>
+        <label>Akzentfarbe<input id="w_farbe" type="color" value="#c62828"></label>
+        <div class="rowB"><button class="btn primary" id="w_save">Speichern</button><span class="msg" id="w_msg"></span></div>
+      </div>
+    </section>
+
+    <!-- NOTEN-IMPORT -->
+    <section id="v_noten" class="view" hidden>
+      <div class="card">
+        <h2>Noten importieren</h2>
+        <p class="sub">Lädt eine Notendatei (JSON) und trägt die Noten für ein Konto ein. Bereits vorhandene Noten bleiben erhalten. Fächer, die im Konto fehlen, werden übersprungen.</p>
+        <label>Konto-UID<input id="n_uid" placeholder="Firebase-UID aus users/"></label>
+        <label>Notendatei (.json)<input id="n_file" type="file" accept=".json,application/json"></label>
+        <div id="n_prev" style="margin-top:10px"></div>
+        <div class="rowB" style="margin-top:14px"><button class="btn primary" id="n_go" disabled>Importieren</button><span class="msg" id="n_msg"></span></div>
+      </div>
+    </section>
+
     <!-- KONTEN -->
     <section id="v_konten" class="view" hidden>
       <div class="kgrid">
@@ -325,7 +358,8 @@ onAuthStateChanged(auth,async u=>{
 /* ---------- Bereiche umschalten ---------- */
 function setView(v){
   document.querySelectorAll("#tabs [data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  ["ausfall","meldungen","konten"].forEach(n=>$("v_"+n).hidden=n!==v);
+  ["ausfall","meldungen","konten","wartung","noten"].forEach(n=>$("v_"+n).hidden=n!==v);
+  if(v==="wartung")loadWartung();
 }
 document.querySelectorAll("#tabs [data-v]").forEach(b=>b.onclick=()=>setView(b.dataset.v));
 
@@ -841,6 +875,64 @@ async function openKonto(uid,tab="ov"){
 
 setView("ausfall");
 
+
+/* ---------- Wartung (Seite und Popup) ---------- */
+let WART_PREV=null;
+async function loadWartung(){
+  try{
+    const w=(await get(ref(db,"wartung"))).val()||{};WART_PREV=w;
+    $("w_modus").value=w.modus||"aus";$("w_status").value=w.status||"";$("w_titel").value=w.titel||"";
+    $("w_text").value=w.text||"";$("w_datum").value=w.datum||"";$("w_sig").value=w.signatur||"";
+    $("w_kontakt").value=w.kontakt||"";$("w_farbe").value=w.farbe||"#c62828";$("w_msg").textContent="";
+  }catch(e){$("w_msg").textContent="Laden fehlgeschlagen: "+(e.code||e.message)}
+}
+async function saveWartung(){
+  const modus=$("w_modus").value,prev=WART_PREV||{};
+  const data={modus,status:$("w_status").value.trim(),titel:$("w_titel").value.trim(),text:$("w_text").value.trim(),
+    datum:$("w_datum").value.trim(),signatur:$("w_sig").value.trim(),kontakt:$("w_kontakt").value.trim(),farbe:$("w_farbe").value};
+  data.id=((modus==="online"&&prev.modus!=="online")||!prev.id)?"w-"+Date.now():prev.id;
+  try{await set(ref(db,"wartung"),data);WART_PREV=data;$("w_msg").textContent="Gespeichert um "+new Date().toLocaleTimeString("de-DE")}
+  catch(e){$("w_msg").textContent="Fehler beim Speichern: "+(e.code||e.message)}
+}
+$("w_save").onclick=saveWartung;
+
+/* ---------- Noten-Import ---------- */
+let NOTEN=null;
+const escN=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+$("n_file").onchange=async e=>{
+  const f=e.target.files[0];NOTEN=null;$("n_go").disabled=true;if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    const rows=Object.entries(d.subjects||{}).map(([fach,v])=>({fach,grades:v.grades||{}}));
+    if(!rows.length)throw new Error("keine Fächer in der Datei");
+    NOTEN=rows;
+    $("n_prev").innerHTML=rows.map(r=>`<div class="asmall">${escN(r.fach)}: ${Object.keys(r.grades).length} Note(n)</div>`).join("");
+    $("n_go").disabled=false;
+    $("n_msg").textContent=rows.reduce((s,r)=>s+Object.keys(r.grades).length,0)+" Noten bereit";
+  }catch(err){$("n_msg").textContent="Datei nicht lesbar: "+err.message}
+};
+$("n_go").onclick=async()=>{
+  const uid=$("n_uid").value.trim();
+  if(!uid||!NOTEN)return $("n_msg").textContent="Konto-UID eingeben und Datei wählen.";
+  const anz=NOTEN.reduce((s,r)=>s+Object.keys(r.grades).length,0);
+  if(!confirm(`${anz} Noten für das Konto ${uid} eintragen?`))return;
+  $("n_go").disabled=true;let ok=0;const fehlt=[];
+  try{
+    for(const r of NOTEN){
+      const ex=await get(ref(db,`users/${uid}/content/subjects/${r.fach}`));
+      if(!ex.exists()){fehlt.push(r.fach);continue}
+      const obj={};
+      for(const [gk,g] of Object.entries(r.grades)){
+        const val=Number(g.value);
+        if(!(val>=1&&val<=6))continue;
+        obj[gk]={name:g.name||"Note",category:g.category==="sa"?"sa":"kl",value:val,weight:Number(g.weight)||1,date:g.date||""};
+      }
+      if(Object.keys(obj).length){await update(ref(db,`users/${uid}/content/subjects/${r.fach}/grades`),obj);ok+=Object.keys(obj).length}
+    }
+    $("n_msg").textContent=`Fertig: ${ok} Noten eingetragen`+(fehlt.length?`. Übersprungen (Fach fehlt im Konto): ${fehlt.join(", ")}`:"");
+  }catch(e){$("n_msg").textContent="Fehler: "+(e.code||e.message)}
+  $("n_go").disabled=false;
+};
 </script>
 </body>
 </html>
