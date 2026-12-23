@@ -3948,36 +3948,37 @@ html[data-theme=dark] #wartBox .wcontact{color:#a9bdd9}
 #wartBox .wcontact a{color:#1565e0;font-weight:700}
 #wartBox button{margin-top:14px;background:linear-gradient(135deg,#1565e0,#27a8f0,#6366f1);color:#fff;border:0;border-radius:16px;padding:12px 22px;font-weight:700;font-size:.95rem;cursor:pointer;box-shadow:0 8px 24px rgba(59,130,246,.4)}
 </style>
-<script id="wartJs">
-(()=>{
-  // ===== Wartungs-Popup steuern =====
-  // modus: "wartung" = Seite gesperrt mit Wartungs-Hinweis
-  //        "online"  = einmaliges Popup "wieder online" (pro Browser nur einmal, Schlüssel = id)
-  //        null      = nichts anzeigen
-  const WARTUNG={modus:"online",id:"wieder-online-2026-12-22",bis:"Dienstag, 22. Dezember 2026, 20:00 Uhr"};
-  const ov=document.createElement("div");ov.id="wartOv";document.body.appendChild(ov);
-  const show=(cls,html)=>{ov.innerHTML=`<div id="wartBox" class="${cls}" role="dialog" aria-modal="true">${html}</div>`;ov.classList.add("on")};
-  if(WARTUNG.modus==="wartung"){
-    show("",`<div class="wpill">Notfall-Wartung</div>
-      <h2>Vorübergehende Abschaltung aufgrund einer gravierenden Störung</h2>
-      <p>Aktuell liegt eine schwerwiegende technische Störung mit einer kritischen Sicherheitslücke vor. Zum Schutz aller Nutzer wurde die Anwendung vorsorglich abgeschaltet.</p>
-      <p>Wir beheben das Problem mit höchster Priorität. Nach aktuellem Stand sind deine Daten nicht betroffen und bleiben erhalten. Voraussichtlich wieder erreichbar: <b>${WARTUNG.bis}</b>.</p>
-      <p>Vielen Dank für dein Verständnis.</p>
-      <p class="wsig">gez. Marc Chmelnizki – Inhaber marc5us Schule</p>
-      <div class="wcontact">Kontakt: <a href="mailto:info.marc5us@gmail.com">info.marc5us@gmail.com</a></div>`);
-  }else if(WARTUNG.modus==="online"){
-    const key="wartung_online_"+WARTUNG.id;
+<script type="module" id="wartJs">
+import {getApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+const db=getDatabase(getApp());
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ov=document.createElement("div");ov.id="wartOv";document.body.appendChild(ov);
+let zuletzt="";
+onValue(ref(db,"wartung"),snap=>{
+  const w=snap.val()||{};
+  const farbe=/^#[0-9a-fA-F]{6}$/.test(w.farbe||"")?w.farbe:"#c62828";
+  const sig=esc(JSON.stringify([w.modus,w.id,w.titel,w.text,w.datum,w.farbe]));
+  if(sig===zuletzt)return;zuletzt=sig;
+  const pill=`<div class="wpill" style="color:${farbe};background:color-mix(in srgb,${farbe} 14%,transparent)">${esc(w.status||"Wartung")}</div>`;
+  const text=esc(w.text||"").replace(/\n/g,"<br>");
+  if(w.modus==="wartung"){
+    ov.innerHTML=`<div id="wartBox" role="dialog" aria-modal="true">${pill}<h2>${esc(w.titel)}</h2>
+      <p>${text}</p>${w.datum?`<p><b>${esc(w.datum)}</b></p>`:""}
+      ${w.signatur?`<p class="wsig">${esc(w.signatur)}</p>`:""}
+      ${w.kontakt?`<div class="wcontact">Kontakt: <a href="mailto:${esc(w.kontakt)}">${esc(w.kontakt)}</a></div>`:""}</div>`;
+    ov.classList.add("on");
+  }else if(w.modus==="online"){
+    const key="wartung_online_"+(w.id||"");
     let gesehen=false;try{gesehen=!!localStorage.getItem(key)}catch(e){}
-    if(!gesehen){
-      show("ok",`<div class="wpill">Wieder online</div>
-        <h2>Die Schule ist wieder erreichbar</h2>
-        <p>Die Störung ist behoben. Alle Funktionen stehen wieder zur Verfügung. Deine Daten sind unverändert.</p>
-        <p>Danke für deine Geduld.</p>
-        <button id="wartOk" type="button">Verstanden</button>`);
-      document.getElementById("wartOk").onclick=()=>{ov.classList.remove("on");try{localStorage.setItem(key,"1")}catch(e){}};
-    }
-  }
-})();
+    if(gesehen){ov.classList.remove("on");return}
+    ov.innerHTML=`<div id="wartBox" class="ok" role="dialog" aria-modal="true">${pill}<h2>${esc(w.titel)}</h2>
+      ${text?`<p>${text}</p>`:""}${w.datum?`<p><b>${esc(w.datum)}</b></p>`:""}
+      <button id="wartOk" type="button">Verstanden</button></div>`;
+    ov.classList.add("on");
+    document.getElementById("wartOk").onclick=()=>{ov.classList.remove("on");try{localStorage.setItem(key,"1")}catch(e){}};
+  }else{ov.classList.remove("on");ov.innerHTML=""}
+});
 </script>
 </body>
 </html>
