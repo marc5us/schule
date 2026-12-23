@@ -2203,15 +2203,19 @@ A.psave=async()=>{const v=i=>$("#"+i);
   localStorage.setItem(PK,JSON.stringify({on:v("pn").checked,lead:+v("pl").value,time:v("pt").value||"17:00",mat:v("pm").checked,tests:v("ptst").checked,testDays:[14,7,3,1].filter(d=>v("ptd"+d).checked),bad:v("pbad").checked,badMin:+v("pbm").value,badChance:+v("pbc").value,motiv:v("pmot").checked,motivTime:v("pmt").value||"08:00",qOn:v("pq").checked,qFrom:v("pqf").value||"21:00",qTo:v("pqt").value||"07:00",days:Object.fromEntries(["mon","tue","wed","thu","fri","sat","sun"].map(k=>[k,{on:v("pdo_"+k).checked,time:v("pdt_"+k).value||"17:00"}])),wd:[...document.querySelectorAll(".wdp:checked")].map(x=>+x.value)}));
   if("Notification" in window&&Notification.permission==="default"&&(v("pn").checked||v("ptst").checked||v("pbad").checked||v("pmot").checked))await Notification.requestPermission();
   syncPush();pushS();toast(Notification.permission==="granted"?"Gespeichert ✅":"Gespeichert – erlaube noch Benachrichtigungen")};
-A.ptest=async()=>{if(!("Notification" in window))return toast("Dieser Browser unterstützt keine Benachrichtigungen");
-  if(Notification.permission==="default")await Notification.requestPermission();
-  if(Notification.permission!=="granted"){pushS();return toast("Benachrichtigungen sind blockiert – bitte in den Einstellungen erlauben")}
-  if(mode!=="auth")return toast("Der Test funktioniert nur mit einem angemeldeten Konto");
-  localStorage.removeItem("marc5us_fcm");
-  const why=await registerPush();
-  if(!localStorage.getItem("marc5us_fcm"))return toast("Nicht angemeldet: "+(why||"unbekannter Grund")+" (Details in der Konsole)");
-  await set(ref(db,`users/${key}/pushRequests/t_${Date.now()}`),{ts:Date.now()});
-  toast("Test gesendet – kommt in etwa einer Minute auf allen angemeldeten Geräten");
+A.ptest=async()=>{
+  alert("Test-Push: Tipp erkannt.");
+  try{
+    if(!("Notification" in window)){alert("Test-Push FEHLER: dieser Browser kennt keine Benachrichtigungen.");return}
+    if(Notification.permission==="default")await Notification.requestPermission();
+    if(Notification.permission!=="granted"){pushS();alert("Test-Push FEHLER: Benachrichtigungen sind nicht erlaubt ("+Notification.permission+"). In den Einstellungen erlauben.");return}
+    if(mode!=="auth"){alert("Test-Push FEHLER: kein angemeldetes Konto (Modus: "+mode+").");return}
+    localStorage.removeItem("marc5us_fcm");
+    const why=await registerPush();
+    if(!localStorage.getItem("marc5us_fcm")){alert("Test-Push FEHLER beim Anmelden des Geräts: "+(why||"unbekannt"));return}
+    await set(ref(db,`users/${key}/pushRequests/t_${Date.now()}`),{ts:Date.now()});
+    alert("Test-Push abgeschickt. Er sollte in etwa einer Minute auf dem Gerät erscheinen.");
+  }catch(e){alert("Test-Push FEHLER: "+((e&&(e.code||e.message))||String(e)))}
 };
 
 /* ---------- App installieren ---------- */
