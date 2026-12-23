@@ -80,6 +80,7 @@
       border-radius:999px;
       margin-bottom:8px;
     }
+    .wdatum{font-weight:700;color:var(--ink)}
     h1{
       font-size:clamp(1.05rem,2.8vw,1.35rem);
       font-weight:700;
@@ -154,24 +155,52 @@
     <div class="header-row">
       <img class="app-icon" src="icons/icon-512.png" alt="marc5us Schule">
       <div>
-        <div class="status">Notfall-Wartung</div>
-        <h1>Vorübergehende Abschaltung aufgrund einer gravierenden Störung</h1>
+        <div class="status" id="wStatus">Wartung</div>
+        <h1 id="wTitel">Wartungsarbeiten</h1>
       </div>
     </div>
-    <p>Aktuell liegt eine schwerwiegende technische Störung mit einer kritischen Sicherheitslücke vor. Zum Schutz aller Nutzer wurde die Anwendung vorsorglich abgeschaltet.</p>
-    <p>Wir beheben das Problem mit höchster Priorität. Nach aktuellem Stand sind Ihre Daten nicht betroffen und bleiben erhalten. Voraussichtlich wieder erreichbar: heute - <strong>Dienstag, 22. Dezember 2026, ca. 20:15 Uhr</strong>.</p>
-    <p>Vielen Dank für Ihr Verständnis.</p>
-    <p class="signature">gez. Marc Chmelnizki – Inhaber marc5us Schule</p>
+    <div id="wText"></div>
+    <p id="wDatum" class="wdatum" hidden></p>
+    <p class="signature" id="wSig" hidden></p>
     <div class="rule"></div>
     <div class="bottom-row">
-      <div class="contact">
-        Kontakt: <a href="mailto:info.marc5us@gmail.com">info.marc5us@gmail.com</a>
-      </div>
+      <div class="contact" id="wKontakt"></div>
       <footer>&copy; 2026 marc5us Schule</footer>
     </div>
   </main>
 
-  <script>
+  <script type="module">
+    import {initializeApp,getApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {getDatabase,ref,onValue} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+    const CONFIG={apiKey:"AIzaSyAXLpW1wgaZP9JSIUpRjeP7c-ue6gQqFAM",authDomain:"marc5us-schule.web.app",databaseURL:"https://marc5us-schule-default-rtdb.europe-west1.firebasedatabase.app",projectId:"marc5us-schule",storageBucket:"marc5us-schule.firebasestorage.app",messagingSenderId:"733676505676",appId:"1:733676505676:web:6b78408aaad672c76902e9"};
+    let app;try{app=getApp()}catch(e){app=initializeApp(CONFIG)}
+    const db=getDatabase(app);
+    const $=id=>document.getElementById(id);
+    const set=(id,val)=>{const el=$(id);if(val){el.textContent=val;el.hidden=false}else{el.hidden=true}};
+    const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    function standard(){
+      set("wStatus","Notfall-Wartung");
+      $("wTitel").textContent="Vorübergehende Abschaltung";
+      $("wText").innerHTML="<p>Die Anwendung ist derzeit vorübergehend nicht erreichbar. Wir arbeiten daran.</p><p>Vielen Dank für Ihr Verständnis.</p>";
+      set("wDatum","");set("wSig","");$("wKontakt").innerHTML='Kontakt: <a href="mailto:info.marc5us@gmail.com">info.marc5us@gmail.com</a>';
+    }
+    onValue(ref(db,"wartung"),snap=>{
+      const w=snap.val()||{};
+      if(w.modus!=="wartung"){
+        // Nicht mehr in Wartung: zurück zur Startseite
+        if(w.modus==="online"||w.modus==="aus"||!w.modus){location.replace("index.html");return}
+      }
+      const farbe=/^#[0-9a-fA-F]{6}$/.test(w.farbe||"")?w.farbe:"#c62828";
+      document.documentElement.style.setProperty("--warn",farbe);
+      document.documentElement.style.setProperty("--warn-bg",`color-mix(in srgb,${farbe} 14%,transparent)`);
+      if(!w.titel&&!w.text){standard();return}
+      set("wStatus",w.status||"Wartung");
+      $("wTitel").textContent=w.titel||"Wartungsarbeiten";
+      $("wText").innerHTML=w.text?"<p>"+esc(w.text).replace(/\n/g,"<br>")+"</p>":"";
+      set("wDatum",w.datum?w.datum:"");
+      set("wSig",w.signatur||"");
+      $("wKontakt").innerHTML=w.kontakt?'Kontakt: <a href="mailto:'+esc(w.kontakt)+'">'+esc(w.kontakt)+'</a>':"";
+    },()=>standard());
     setTimeout(function(){location.reload()},60000);
   </script>
 </body>
