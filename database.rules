@@ -1,0 +1,57 @@
+{
+  "rules": {
+    "usernames": {
+      "$name": {
+        ".read": true,
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)"
+      }
+    },
+    "users": {
+      ".read": "auth != null && auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1'",
+      "$key": {
+        ".read": "auth != null && (auth.uid === $key || (auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1' && data.child('supportAccess/expiresAt').val() > now))",
+        ".write": "auth != null && (auth.uid === $key || (auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1' && data.child('supportAccess/expiresAt').val() > now))",
+        "hinweise": {
+          "$hid": {
+            ".write": "auth != null && auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1' && !data.exists() && newData.hasChildren(['text','von','am']) && newData.child('von').val() === 'admin'"
+          }
+        },
+        "archiv": {
+          ".write": "auth != null && auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1'"
+        }
+      }
+    },
+    "support": {
+      "$code": {
+        ".read": "auth != null && auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1' && data.child('expiresAt').val() > now",
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)"
+      }
+    },
+    "meldungen": {
+      ".read": "auth != null && auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1'",
+      "$id": {
+        ".read": "auth != null && (auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1' || data.child('uid').val() === auth.uid)",
+        ".write": "auth != null && (auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1' || (newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)))",
+        ".validate": "newData.hasChildren(['text']) || !newData.exists()"
+      }
+    },
+    "schulausfall": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1'",
+      "staedte": {
+        "$stadt": {
+          "$datum": {
+            ".validate": "newData.hasChildren(['status']) || newData.hasChildren(['grund']) || newData.hasChildren(['titel']) || !newData.exists()"
+          }
+        }
+      },
+      "schulen": {
+        "$schule": {
+          "$datum": {
+            ".validate": "newData.hasChildren(['status']) || newData.hasChildren(['grund']) || newData.hasChildren(['titel']) || !newData.exists()"
+          }
+        }
+      }
+    }
+  }
+}
