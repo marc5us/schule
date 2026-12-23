@@ -156,6 +156,14 @@ textarea{min-height:96px;resize:vertical}
   h2{font-size:1.05rem}
   .pg-tiles{grid-template-columns:1fr}
 }
+
+.wprev{margin-top:12px;border-radius:var(--r);padding:clamp(16px,3vw,24px);background:var(--bg);border:1px dashed var(--bd);text-align:center}
+.wprev .wpill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:999px;margin-bottom:10px}
+.wprev h2{font-size:1.2rem;margin:0 0 10px}
+.wprev p{color:var(--mu);line-height:1.5;margin:0 0 8px;font-size:.92rem}
+.wprev .wsig{color:var(--tx);font-weight:700;margin-top:10px}
+.wprev .wcontact{margin-top:12px;font-size:.84rem;color:var(--mu)}
+.wprev .wcontact b{color:var(--ac)}
 </style>
 </head>
 <body>
@@ -280,6 +288,8 @@ textarea{min-height:96px;resize:vertical}
         <label>Kontakt-E-Mail<input id="w_kontakt"></label>
         <label>Akzentfarbe<input id="w_farbe" type="color" value="#c62828"></label>
         <div class="rowB"><button class="btn primary" id="w_save">Speichern</button><span class="msg" id="w_msg"></span></div>
+        <div class="rowB" style="margin-top:18px"><h3>Vorschau</h3><span class="ameta" id="w_vmode"></span></div>
+        <div id="w_prev" class="wprev"></div>
       </div>
     </section>
 
@@ -883,7 +893,7 @@ async function loadWartung(){
     const w=(await get(ref(db,"wartung"))).val()||{};WART_PREV=w;
     $("w_modus").value=w.modus||"aus";$("w_status").value=w.status||"";$("w_titel").value=w.titel||"";
     $("w_text").value=w.text||"";$("w_datum").value=w.datum||"";$("w_sig").value=w.signatur||"";
-    $("w_kontakt").value=w.kontakt||"";$("w_farbe").value=w.farbe||"#c62828";$("w_msg").textContent="";
+    $("w_kontakt").value=w.kontakt||"";$("w_farbe").value=w.farbe||"#c62828";$("w_msg").textContent=""; renderWartungPreview();
   }catch(e){$("w_msg").textContent="Laden fehlgeschlagen: "+(e.code||e.message)}
 }
 async function saveWartung(){
@@ -933,6 +943,29 @@ $("n_go").onclick=async()=>{
   }catch(e){$("n_msg").textContent="Fehler: "+(e.code||e.message)}
   $("n_go").disabled=false;
 };
+
+/* ---------- Wartung: Live-Vorschau ---------- */
+function renderWartungPreview(){
+  const modus=$("w_modus").value;
+  const farbe=/^#[0-9a-fA-F]{6}$/.test($("w_farbe").value)?$("w_farbe").value:"#c62828";
+  const hm={aus:"Modus „Aus“: Besucher sehen nichts",wartung:"So sehen Besucher die Sperre",online:"So sehen Besucher das Popup „wieder online“"};
+  $("w_vmode").textContent=hm[modus]||"";
+  if(modus==="aus"){$("w_prev").innerHTML='<p>Es wird nichts angezeigt.</p>';return}
+  const t=v=>escN(v).replace(/\n/g,"<br>");
+  const status=$("w_status").value.trim()||(modus==="online"?"Wieder online":"Wartung");
+  const titel=$("w_titel").value.trim()||(modus==="online"?"Die Schule ist wieder erreichbar":"Wartungsarbeiten");
+  const text=$("w_text").value.trim(),datum=$("w_datum").value.trim(),sig=$("w_sig").value.trim(),kon=$("w_kontakt").value.trim();
+  $("w_prev").innerHTML=
+    `<div class="wpill" style="color:${farbe};background:color-mix(in srgb,${farbe} 14%,transparent)">${escN(status)}</div>`+
+    `<h2>${escN(titel)}</h2>`+
+    (text?`<p>${t(text)}</p>`:"")+
+    (datum?`<p><b>${escN(datum)}</b></p>`:"")+
+    (modus==="wartung"&&sig?`<p class="wsig">${escN(sig)}</p>`:"")+
+    (modus==="wartung"&&kon?`<div class="wcontact">Kontakt: <b>${escN(kon)}</b></div>`:"");
+}
+["w_modus","w_status","w_titel","w_text","w_datum","w_sig","w_kontakt","w_farbe"].forEach(id=>$(id).addEventListener("input",renderWartungPreview));
+$("w_modus").addEventListener("change",renderWartungPreview);
+renderWartungPreview();
 </script>
 </body>
 </html>
