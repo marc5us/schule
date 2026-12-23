@@ -9,8 +9,8 @@
     "users": {
       ".read": "auth != null && auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1'",
       "$key": {
-        ".read": "auth != null && (auth.uid === $key || (auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1' && data.child('supportAccess/expiresAt').val() > now))",
-        ".write": "auth != null && (auth.uid === $key || (auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1' && data.child('supportAccess/expiresAt').val() > now))",
+        ".read": "auth != null && (auth.uid === $key || auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1')",
+        ".write": "auth != null && (auth.uid === $key || auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1')",
         "hinweise": {
           "$hid": {
             ".write": "auth != null && auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1' && !data.exists() && newData.hasChildren(['text','von','am']) && newData.child('von').val() === 'admin'"
@@ -52,6 +52,10 @@
           }
         }
       }
+    },
+    "wartung": {
+      ".read": true,
+      ".write": "auth != null && auth.uid === '3tYlhdxTJiONFSQLtcvQaZfje1z1'"
     }
   }
 }
