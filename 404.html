@@ -3,45 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Seite nicht gefunden · marc5us</title>
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Seite nicht gefunden · marc5us Schule</title>
 <style>
-:root{--bg:#050914;--tx:#eef4ff;--mu:#9fb3d1;--pr:#5aa9ff;--pr2:#2f7bff;--gbd:rgba(255,255,255,.14);--glass:rgba(255,255,255,.07)}
-@media (prefers-color-scheme:light){:root{--bg:#e9f2ff;--tx:#0b1f3a;--mu:#3f5a7e;--pr:#1565e0;--pr2:#0f5bd0;--gbd:rgba(11,31,58,.14);--glass:rgba(255,255,255,.6)}}
+:root{--bg:#050914;--tx:#eef4ff;--mu:#9fb3d1;--pr:#5aa9ff;--pr2:#2f7bff;--gbd:rgba(255,255,255,.14);--glass:rgba(15,26,46,.72);--deco:#5aa9ff;--sh:0 24px 60px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:light){:root{--bg:#eaf1fb;--tx:#0b1f3a;--mu:#3f5a7e;--pr:#1565e0;--pr2:#0f5bd0;--gbd:rgba(11,31,58,.12);--glass:rgba(255,255,255,.92);--deco:#1565e0;--sh:0 20px 50px rgba(11,31,58,.14)}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-.card{width:100%;max-width:560px;text-align:center;padding:clamp(24px,5vw,44px);border-radius:28px;border:1px solid var(--gbd);background:var(--glass);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+body{position:relative;overflow:hidden;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100dvh;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+
+/* Schwebende Schulicons im Hintergrund */
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco svg{position:absolute;width:var(--s,clamp(22px,3.5vw,38px));height:var(--s,clamp(22px,3.5vw,38px));fill:none;stroke:var(--deco);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.13;left:var(--x);top:var(--y);transform:rotate(var(--r,0deg));animation:float var(--t,9s) ease-in-out infinite alternate;animation-delay:var(--dl,0s)}
+@keyframes float{from{transform:translateY(0) rotate(var(--r,0deg))}to{transform:translateY(-14px) rotate(calc(var(--r,0deg) + 6deg))}}
+@media (prefers-reduced-motion:reduce){.deco svg{animation:none}}
+
+main{position:relative;z-index:1;width:100%;max-width:560px;text-align:center;padding:clamp(24px,5vw,40px);border-radius:clamp(20px,3vw,28px);border:1px solid var(--gbd);background:var(--glass);box-shadow:var(--sh);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);max-height:calc(100dvh - 40px);overflow-y:auto}
 .logo{height:clamp(18px,3.4vw,26px);width:auto;color:var(--tx);opacity:.85;display:block;margin:0 auto 22px}
 .code{font-size:clamp(4.5rem,18vw,8rem);font-weight:800;line-height:1;letter-spacing:-.04em;background:linear-gradient(135deg,var(--pr),var(--pr2));-webkit-background-clip:text;background-clip:text;color:transparent}
-h1{font-size:clamp(1.25rem,3.6vw,1.6rem);margin:12px 0 8px}
-p{color:var(--mu);line-height:1.5;margin:0 auto 24px;max-width:420px;font-size:clamp(.92rem,2.4vw,1rem)}
+h1{font-size:clamp(1.2rem,3.6vw,1.6rem);margin:12px 0 8px;letter-spacing:-.01em;color:var(--tx)}
+p{color:var(--mu);line-height:1.55;margin:0 auto 24px;max-width:420px;font-size:clamp(.92rem,2.4vw,1rem)}
 .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-a.btn{display:inline-block;padding:13px 20px;border-radius:14px;text-decoration:none;font-weight:600;font-size:.95rem;color:#fff;background:linear-gradient(135deg,var(--pr),var(--pr2));min-width:150px}
-a.btn.sec{color:var(--tx);background:transparent;border:1px solid var(--gbd)}
-@media (orientation:landscape) and (max-height:500px){.card{padding:18px 24px}.logo{margin-bottom:10px}.code{font-size:4.2rem}p{margin-bottom:14px}}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 22px;border-radius:14px;text-decoration:none;font-weight:600;font-size:.95rem;color:#fff;background:linear-gradient(135deg,var(--pr),var(--pr2));min-width:150px;box-shadow:0 8px 22px rgba(21,101,224,.28);transition:transform .1s}
+a.btn:active{transform:scale(.98)}
+a.btn.sec{color:var(--tx);background:transparent;border:1px solid var(--gbd);box-shadow:none}
+footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--gbd);font-size:.75rem;color:var(--mu)}
+
+/* Querformat (Handy / Tablet) */
+@media (orientation:landscape) and (max-height:520px){
+  main{padding:18px 24px}
+  .logo{margin-bottom:10px}
+  .code{font-size:4.2rem}
+  h1{margin:6px 0 6px}
+  p{margin-bottom:14px}
+  footer{margin-top:14px;padding-top:10px}
+}
 </style>
 </head>
 <body>
-<main class="card">
-  <svg class="logo" viewBox="0 0 1749.51 403.93" fill="currentColor" role="img" aria-label="marc5us">
-    <path d="M356.18,34.51l-44.84,286.69h-69.54l-25.08-34.38,28.5-183.53h-11.78l-34.2,217.92h-61.94l-25.08-34.38,28.5-183.53h-11.78l-34.2,217.92H25.2L.12,286.81,44.96.12h286.14l25.08,34.39ZM320.46,10.44H52.18L10.38,276.93h52.06L96.26,59.01h60.42l-34.2,217.92h44.46l33.82-217.92h60.42l-34.2,217.92h52.06L320.46,10.44Z"/>
-    <path d="M585.32,34.51l-44.46,286.69h-69.92l-25.08-34.38,11.78-74.36h-38l-17.1,108.74h-69.54l-25.08-34.38L352.76.12h207.48l25.08,34.39ZM549.98,10.44h-190l-41.8,266.49h52.06l17.1-109.17h85.88l-16.72,109.17h51.68L549.98,10.44ZM490.32,59.01l-9.5,60.17h-85.88l9.12-60.17h86.26ZM474.74,103.28h-38l-1.14,6.02h38l1.14-6.02Z"/>
-    <path d="M814.45,34.51l-27.74,177.94h-15.2v108.74h-69.54l-25.08-34.38v-74.36h-28.12l-17.1,108.74h-69.54l-25.08-34.38L581.89.12h207.48l25.08,34.39ZM779.11,10.44h-190l-41.8,266.49h52.06l17.1-109.17h69.16v109.17h52.06v-109.17h16.72l24.7-157.31ZM719.45,59.01l-9.5,60.17h-85.88l9.12-60.17h86.26ZM703.87,103.28h-38l-1.14,6.02h38l1.14-6.02Z"/>
-    <path d="M1018.12,23.39l-10.64,79.89h-112.48l-17.86,114.76h82.08l25.08,34.39-10.64,68.77h-182.4l-25.08-34.38L811.03.12h182.4l24.7,23.27ZM982.78,10.44h-164.54l-41.8,266.49h164.92l7.6-49h-112.86l26.22-168.92h112.86l7.6-48.57Z"/>
-    <path fill-rule="evenodd" d="M1048.18.12h701.2v58.53h-640.24v61.19h49.25c36.49,2.83,73.07,16.19,98.03,43.86,49.44,54.81,40.75,148.06-10.27,198.81-23.54,23.41-55.23,36.75-87.77,41.29H.12v-55.63h1102.51c20.79.02,41.06.52,61.28-4.91,22.23-5.97,42.1-21.46,52.85-41.89,17.61-33.48,12.52-81.74-18.93-105.28-24.03-17.99-53.38-18.71-82.19-18.64h-67.46V.12Z"/>
-    <g>
-      <path d="M1541.22,117.78l-40.39,286.02h-188.83l-22.78-34.31,40.74-286.02h63.17l22.79,34.31-25.89,183.1h34.52l30.72-217.41h63.17l22.78,34.31ZM1509.11,93.77h-47.29l-30.72,216.98h-78.36l30.72-216.98h-46.95l-37.97,265.87h172.61l37.97-265.87Z"/>
-      <path d="M1749.38,117.78l-9.67,68.61h-125.31l-1.04,6h98.04l22.44,34.31-24.86,177.1h-188.83l-22.78-34.31,9.67-68.61h125.66l.69-5.57h-97.7l-22.78-34.31,25.2-177.53h188.49l22.78,34.31ZM1717.28,93.77h-172.61l-22.44,156.95h125.31l-8.29,60.03h-125.66l-6.9,48.88h172.61l22.44-157.38h-125.31l8.29-60.03h125.66l6.9-48.46Z"/>
-    </g>
-  </svg>
-  <div class="code">404</div>
-  <h1>Seite nicht gefunden</h1>
-  <p>Diese Adresse gibt es nicht oder sie wurde verschoben. Prüfe die Adresse oder geh zurück zur Startseite.</p>
-  <div class="row">
-    <a class="btn" href="/">Zur Startseite</a>
-    <a class="btn sec" href="javascript:history.back()">Zurück</a>
+  <div class="deco" aria-hidden="true">
+    <svg viewBox="0 0 24 24" style="--x:6%;--y:12%;--r:-8deg;--t:10s"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+    <svg viewBox="0 0 24 24" style="--x:84%;--y:9%;--r:12deg;--t:8s;--dl:-2s"><path d="M16.5 3.5l4 4L8 20l-5 1 1-5z"/></svg>
+    <svg viewBox="0 0 24 24" style="--x:14%;--y:62%;--r:6deg;--t:11s;--dl:-4s"><rect x="5" y="3" width="14" height="18" rx="2"/><rect x="8" y="6" width="8" height="3"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg>
+    <svg viewBox="0 0 24 24" style="--x:88%;--y:58%;--r:-6deg;--t:9s;--dl:-1s"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
+    <svg viewBox="0 0 24 24" style="--x:22%;--y:84%;--r:0deg;--t:12s;--dl:-6s"><circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-60 12 12)"/></svg>
+    <svg viewBox="0 0 24 24" style="--x:70%;--y:82%;--r:-14deg;--t:10s;--dl:-3s"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>
+    <svg viewBox="0 0 24 24" style="--x:46%;--y:6%;--r:0deg;--t:13s;--dl:-5s"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></svg>
+    <svg viewBox="0 0 24 24" style="--x:36%;--y:90%;--r:10deg;--t:9s;--dl:-2s"><path d="M9 3h6M10 3v12a2 2 0 0 0 4 0V3"/><path d="M9 11h6"/></svg>
+    <svg viewBox="0 0 24 24" style="--x:92%;--y:30%;--r:8deg;--t:11s;--dl:-7s"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg>
+    <svg viewBox="0 0 24 24" style="--x:4%;--y:36%;--r:0deg;--t:8s;--dl:-3s"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>
   </div>
-</main>
+
+  <main>
+    <svg class="logo" viewBox="0 0 1749.51 403.93" fill="currentColor" role="img" aria-label="marc5us">
+      <path d="M356.18,34.51l-44.84,286.69h-69.54l-25.08-34.38,28.5-183.53h-11.78l-34.2,217.92h-61.94l-25.08-34.38,28.5-183.53h-11.78l-34.2,217.92H25.2L.12,286.81,44.96.12h286.14l25.08,34.39ZM320.46,10.44H52.18L10.38,276.93h52.06L96.26,59.01h60.42l-34.2,217.92h44.46l33.82-217.92h60.42l-34.2,217.92h52.06L320.46,10.44Z"/>
+      <path d="M585.32,34.51l-44.46,286.69h-69.92l-25.08-34.38,11.78-74.36h-38l-17.1,108.74h-69.54l-25.08-34.38L352.76.12h207.48l25.08,34.39ZM549.98,10.44h-190l-41.8,266.49h52.06l17.1-109.17h85.88l-16.72,109.17h51.68L549.98,10.44ZM490.32,59.01l-9.5,60.17h-85.88l9.12-60.17h86.26ZM474.74,103.28h-38l-1.14,6.02h38l1.14-6.02Z"/>
+      <path d="M814.45,34.51l-27.74,177.94h-15.2v108.74h-69.54l-25.08-34.38v-74.36h-28.12l-17.1,108.74h-69.54l-25.08-34.38L581.89.12h207.48l25.08,34.39ZM779.11,10.44h-190l-41.8,266.49h52.06l17.1-109.17h69.16v109.17h52.06v-109.17h16.72l24.7-157.31ZM719.45,59.01l-9.5,60.17h-85.88l9.12-60.17h86.26ZM703.87,103.28h-38l-1.14,6.02h38l1.14-6.02Z"/>
+      <path d="M1018.12,23.39l-10.64,79.89h-112.48l-17.86,114.76h82.08l25.08,34.39-10.64,68.77h-182.4l-25.08-34.38L811.03.12h182.4l24.7,23.27ZM982.78,10.44h-164.54l-41.8,266.49h164.92l7.6-49h-112.86l26.22-168.92h112.86l7.6-48.57Z"/>
+      <path fill-rule="evenodd" d="M1048.18.12h701.2v58.53h-640.24v61.19h49.25c36.49,2.83,73.07,16.19,98.03,43.86,49.44,54.81,40.75,148.06-10.27,198.81-23.54,23.41-55.23,36.75-87.77,41.29H.12v-55.63h1102.51c20.79.02,41.06.52,61.28-4.91,22.23-5.97,42.1-21.46,52.85-41.89,17.61-33.48,12.52-81.74-18.93-105.28-24.03-17.99-53.38-18.71-82.19-18.64h-67.46V.12Z"/>
+      <g>
+        <path d="M1541.22,117.78l-40.39,286.02h-188.83l-22.78-34.31,40.74-286.02h63.17l22.79,34.31-25.89,183.1h34.52l30.72-217.41h63.17l22.78,34.31ZM1509.11,93.77h-47.29l-30.72,216.98h-78.36l30.72-216.98h-46.95l-37.97,265.87h172.61l37.97-265.87Z"/>
+        <path d="M1749.38,117.78l-9.67,68.61h-125.31l-1.04,6h98.04l22.44,34.31-24.86,177.1h-188.83l-22.78-34.31,9.67-68.61h125.66l.69-5.57h-97.7l-22.78-34.31,25.2-177.53h188.49l22.78,34.31ZM1717.28,93.77h-172.61l-22.44,156.95h125.31l-8.29,60.03h-125.66l-6.9,48.88h172.61l22.44-157.38h-125.31l8.29-60.03h125.66l6.9-48.46Z"/>
+      </g>
+    </svg>
+    <div class="code" aria-hidden="true">404</div>
+    <h1>Seite nicht gefunden</h1>
+    <p>Diese Adresse gibt es nicht oder sie wurde verschoben. Prüfe die Eingabe oder geh zurück zur Startseite.</p>
+    <div class="row">
+      <a class="btn" href="/">Zur Startseite</a>
+      <a class="btn sec" href="javascript:history.back()">Zurück</a>
+    </div>
+    <footer>&copy; 2026 marc5us Schule</footer>
+  </main>
 </body>
 </html>
