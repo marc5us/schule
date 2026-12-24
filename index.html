@@ -545,7 +545,12 @@ body:has(#ov.on) #aiFab,body:has(#chatP[style*="flex"]) #aiFab{opacity:0;pointer
 @keyframes holShine{to{background-position:-250% 0}}
 @keyframes holBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(-6deg)}}
 @keyframes holGlow{0%,100%{transform:translate(-10%,-6%)}50%{transform:translate(10%,6%)}}
-@media (prefers-reduced-motion:reduce){.holHero::after,.holEmo span,.holTxt{animation:none!important}}
+html body .holHero.xmasHero{background:linear-gradient(160deg,#7f1d1d 0%,#b91c1c 42%,#14532d 100%)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 24px 60px rgba(127,29,29,.45),0 0 0 1px rgba(250,204,21,.45)!important}
+.xmasHero::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:radial-gradient(circle,#facc15 3.5px,transparent 4.5px) 0 4px / 24px 16px repeat-x;z-index:1;pointer-events:none}
+.xsnow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.xsnow i{position:absolute;top:-24px;color:#fff;opacity:.9;text-shadow:0 0 6px rgba(255,255,255,.9);animation-name:xfall;animation-timing-function:linear;animation-iteration-count:infinite}
+@keyframes xfall{0%{transform:translate3d(0,0,0)}50%{transform:translate3d(18px,50vh,0)}100%{transform:translate3d(-12px,110vh,0)}}
+@media (prefers-reduced-motion:reduce){.holHero::after,.holEmo span,.holTxt,.xsnow i{animation:none!important}}
 
 
 #wowOv{position:fixed;inset:0;z-index:420;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(3,7,18,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:wowFade .35s ease both}
@@ -1717,11 +1722,11 @@ function home(){
   const cnt=[0,0,0,0,0,0];subs().forEach(([,s])=>L(s.grades).forEach(([,g])=>cnt[Math.min(5,Math.max(0,Math.round(g.value)-1))]++));
   const n=cnt.reduce((a,b)=>a+b,0)||1,cc=["var(--g1)","var(--g2)","var(--g3)","var(--g4)","var(--g5)","var(--g6)"];
   const r=subs().map(([,s])=>({s,a:avg(s)})).filter(x=>x.a!=null).sort((a,b)=>a.a-b.a);
-  return `<div class="hd"><div><svg viewBox="0 0 1749.51 403.93" role="img" aria-label="marc5us" style="height:14px;width:auto;display:block;margin-bottom:6px;color:var(--tx);opacity:.8"><use href="#marc5us-logo"/></svg><div style="display:flex;align-items:center;gap:12px"><h2 style="margin:0">Hi ${esc(NAME().split(" ")[0])||"du"} 👋</h2>${S.profile?.photo?`<img src="${esc(S.profile.photo)}" alt="" referrerpolicy="no-referrer" style="width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--glass-2)">`:`<div style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--glass-2)">👤</div>`}</div><div class="sub">${now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</div><div data-a="nav" data-id="tips" style="cursor:pointer;margin-top:8px;font-size:1.2rem">${pill(total())}</div></div></div>
+  return `${ferienInfo(now)?.name==="Weihnachtsferien"?snowHtml():""}<div class="hd"><div><svg viewBox="0 0 1749.51 403.93" role="img" aria-label="marc5us" style="height:14px;width:auto;display:block;margin-bottom:6px;color:var(--tx);opacity:.8"><use href="#marc5us-logo"/></svg><div style="display:flex;align-items:center;gap:12px"><h2 style="margin:0">Hi ${esc(NAME().split(" ")[0])||"du"} ${ferienInfo(now)?.name==="Weihnachtsferien"?"🎄":"👋"}</h2>${S.profile?.photo?`<img src="${esc(S.profile.photo)}" alt="" referrerpolicy="no-referrer" style="width:44px;height:44px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--glass-2)">`:`<div style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--glass-2)">👤</div>`}</div><div class="sub">${now.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</div><div data-a="nav" data-id="tips" style="cursor:pointer;margin-top:8px;font-size:1.2rem">${pill(total())}</div></div></div>
   ${aiUsed()?"":`<button class="recapTab chatTab" data-a="chat">marc5us-AI fragen<small>Noten, Fächer und Hausaufgaben abfragen</small></button>
   <button class="recapTab exTab" data-a="exercise">Übungsblatt erstellen<small>Aufgaben und Lösungen als PDF</small></button>`}
     <div class="g">${holHero(hero,heroC)}
-  <div class="c"><h3>Stundenplan ${listTitle}</h3>${list||'<div class="sub">Nichts eingetragen.</div>'}</div>
+  ${ferienInfo(now)?"":`<div class="c"><h3>Stundenplan ${listTitle}</h3>${list||'<div class="sub">Nichts eingetragen.</div>'}</div>`}
   <h3 class="hsec">Anstehend</h3>
   <div class="c"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><a href="/ausfall" style="color:inherit;text-decoration:none">Schulausfall-Prognose ↗</a> <span style="display:flex;gap:6px"><button class="btn sec" data-a="ausRefresh" style="padding:6px 10px;font-size:.75rem;box-shadow:none">↻</button><a href="/ausfall" style="font-size:.75rem;padding:6px 10px;border-radius:12px;border:1px solid var(--gbd);color:var(--pr);text-decoration:none">Vollansicht ↗</a></span></h3><div id="ausfall"><div class="sub">Lade …</div></div></div>
   <div class="c"><h3>📝 Anstehende Arbeiten</h3>${upTests().map(t=>`<div class="les" data-a="det" data-id="test|${t.id}" style="--c:${esc(D().subjects[t.subject].color)}"><i class="bd" style="--on:${ink(D().subjects[t.subject].color)}">${esc((t.stunde||"").toString().trim())||"📝"}</i><b>${esc(D().subjects[t.subject].name)}${t.topic?" – "+esc(t.topic):""}</b><span>${cdTxt(t.days)}</span><button class="x" data-a="deltest" data-id="${t.id}" style="margin-left:6px">✕</button></div>`).join("")||'<div class="sub">Keine Arbeiten eingetragen.</div>'}${upTests()[0]?`<button class="btn w" style="margin-top:10px" data-a="testEx" data-id="${upTests()[0].id}">📝 Übungsblatt zur nächsten Arbeit</button>`:""}<button class="btn w" style="margin-top:8px" data-a="addtest">+ Arbeit eintragen</button></div>
@@ -3287,11 +3292,12 @@ function nextSchultag(d){
   return null;
 }
 const dtxt=d=>d.toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+function snowHtml(){let h="";for(let i=0;i<26;i++){const l=(i*37)%100,d=7+(i*7)%9,dl=-((i*1.7)%12),s=10+(i*5)%14;h+=`<i style="left:${l}%;font-size:${s}px;animation-duration:${d}s;animation-delay:${dl}s">❄</i>`}return `<div class="xsnow" aria-hidden="true">${h}</div>`}
 function holHero(hero,heroC){
   const now=new Date(),f=ferienInfo(now),ft=holOn(now).feier;
   if(f){
-    const nx=nextSchultag(f.end);
-    return `<div class="c hero holHero" style="--c:${f.c};--on:#fff"><div class="holEmo">${f.emo.map(e=>`<span>${e}</span>`).join("")}</div><small>Ferien bis ${esc(dtxt(f.end))}</small><div class="big holTxt">Schöne ${esc(f.name)}!</div><div class="sub" style="color:#fffd">${nx?`Nächster Schultag: ${esc(dtxt(nx))}`:"Bald geht es wieder los"} ✨</div></div>`;
+    const nx=nextSchultag(f.end),xm=f.name==="Weihnachtsferien",emo=xm?["🎁","🎄","⭐"]:f.emo;
+    return `<div class="c hero holHero${xm?" xmasHero":""}" style="--c:${f.c};--on:#fff"><div class="holEmo">${emo.map(e=>`<span>${e}</span>`).join("")}</div><small>Ferien bis ${esc(dtxt(f.end))}</small><div class="big holTxt">Schöne ${esc(f.name)}!</div><div class="sub" style="color:#fffd">${nx?`Nächster Schultag: ${esc(dtxt(nx))}`:"Bald geht es wieder los"} ✨</div></div>`;
   }
   if(ft){
     const nx=nextSchultag(now);
