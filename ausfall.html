@@ -985,7 +985,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>(s||"").toLowerCase().replace(/[^a-zäöüß0-9]+/g,"-").replace(/^-|-$/g,"");
 let USER=null,ORT=null,PICK={city:null},RES=[],T=null,TIMER=null,PROFIL={};
-const CHAT_URL="/api/chat";
+const CHAT_URL=location.hostname.endsWith("vercel.app")?"/api/chat":"https://schule-tan-xi.vercel.app/api/chat";
 
 /* ---------- Profil (Bundesland, Schulart, Klasse) ---------- */
 async function loadProfil(){
