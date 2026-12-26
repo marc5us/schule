@@ -563,6 +563,10 @@ html body .holHero.xmasHero .holEmo span{filter:drop-shadow(0 0 8px rgba(250,204
 .xcapC{position:absolute;left:0;top:-12px;width:100%;height:22px;pointer-events:none;z-index:-1}
 .xman{position:absolute;top:-58px;transform:translateX(-50%);width:34px;height:54px;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .xman svg{width:34px;height:54px;display:block}
+.xb{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#e8eef7 65%,#c3cfe0);box-shadow:inset -3px -4px 6px rgba(100,116,139,.35),0 2px 4px rgba(0,0,0,.25);pointer-events:auto;touch-action:none}
+.xb svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.xdrag{pointer-events:none;z-index:4}
+.xstk{position:absolute;bottom:100%;width:0;height:0;z-index:3;pointer-events:none}
 body.xmas .c{box-shadow:0 0 0 1px rgba(34,197,94,.28),0 10px 26px rgba(0,0,0,.28)}
 html body .holHero.xmasHero .holTxt{text-shadow:0 0 14px rgba(250,204,21,.6)}
 @keyframes xblink{50%{opacity:.35}}
@@ -3340,6 +3344,8 @@ function xPlaceMan(card,x){
   const old=card.querySelectorAll(".xman");if(old.length>=3)old[0].remove();
   const m=document.createElement("div");m.className="xman";m.style.left=x+"px";m.innerHTML=X_MAN;card.appendChild(m);
 }
+const X_HAT_SVG=`<svg viewBox="0 0 40 40" overflow="visible"><circle cx="15" cy="19" r="2" fill="#111"/><circle cx="25" cy="19" r="2" fill="#111"/><path d="M19 22 L27 24 L19 25Z" fill="#f97316"/><rect x="9" y="-6" width="22" height="5" rx="1" fill="#111827"/><rect x="13" y="-18" width="14" height="13" fill="#111827"/></svg>`;
+const X_FACE_SVG=`<svg viewBox="0 0 40 40" overflow="visible"><circle cx="15" cy="19" r="2" fill="#111"/><circle cx="25" cy="19" r="2" fill="#111"/><path d="M19 22 L27 24 L19 25Z" fill="#f97316"/></svg>`;
 function xCap(card){
   if(card.dataset.xcap)return;
   const w=card.clientWidth;if(!w)return;
@@ -3350,29 +3356,82 @@ function xCap(card){
   const g=cv.getContext("2d");g.scale(dpr,dpr);
   g.fillStyle="#fff";
   for(let x=-4;x<=w+8;x+=9){const r=6+((x*31)%5);g.beginPath();g.arc(x,12+((x*13)%3),r,0,Math.PI*2);g.fill()}
-  g.fillRect(0,12,w,10);
-  g.fillStyle="#dbeafe";g.fillRect(0,19,w,3);
+  g.fillRect(0,12,w,10);g.fillStyle="#dbeafe";g.fillRect(0,19,w,3);
   card.appendChild(cv);
+  const st={stacks:[],nid:1};
   const local=e=>{const r=card.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top+12}};
   const snowAt=(x,y)=>{if(y<0||y>22||x<0||x>w)return false;const d=+cv.dataset.dpr;return g.getImageData(Math.round(x*d),Math.round(y*d),1,1).data[3]>60};
   const erase=(x,y)=>{g.save();g.globalCompositeOperation="destination-out";g.beginPath();g.arc(x,y,15,0,Math.PI*2);g.fill();g.restore()};
-  let mode=null,sx=0,sy=0,moved=false;
+  const sup=()=>{card.dataset.xsup="1";setTimeout(()=>{delete card.dataset.xsup},450)};
+  card.addEventListener("click",e=>{if(card.dataset.xsup){e.stopPropagation();e.preventDefault()}},true);
+  const mkBall=r=>{const b=document.createElement("div");b.className="xb";b.style.width=b.style.height=(2*r)+"px";b.dataset.r=r;return b};
+  function render(){
+    card.querySelectorAll(".xstk").forEach(n=>n.remove());
+    st.stacks.forEach(s=>{
+      const el=document.createElement("div");el.className="xstk";el.style.left=s.cx+"px";
+      let off=0;
+      s.balls.forEach((r,i)=>{
+        const b=mkBall(r);b.dataset.sid=s.id;b.dataset.top=i===s.balls.length-1?"1":"0";
+        b.style.left=(-r)+"px";b.style.bottom=off+"px";off+=r*1.6;
+        if(i===s.balls.length-1&&s.balls.length>=2)b.innerHTML=s.balls.length>=3?X_HAT_SVG:X_FACE_SVG;
+        el.appendChild(b);
+      });
+      card.appendChild(el);
+    });
+  }
+  let d=null;
+  function placeDrag(){
+    d.el.dataset.r=d.r;d.el.style.width=d.el.style.height=(2*d.r)+"px";
+    d.el.style.left=(d.cx-d.r)+"px";d.el.style.top=(-2*d.r)+"px";d.el.style.transform="rotate("+d.ang+"deg)";
+  }
+  function fall(el){
+    el.style.transition="transform 1.1s ease-in,opacity 1.1s";
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.transform=(el.style.transform||"")+" translateY(120vh)";el.style.opacity="0"}));
+    setTimeout(()=>el.remove(),1200);
+  }
   card.addEventListener("pointerdown",e=>{
     if(e.target.closest("button,a,input,select,textarea,label,[role=button]"))return;
-    const p=local(e);if(!snowAt(p.x,p.y))return;
-    mode="wipe";sx=e.clientX;sy=e.clientY;moved=false;erase(p.x,p.y);
+    const p=local(e);
+    const tb=e.target.closest(".xb");
+    if(tb&&!tb.classList.contains("xdrag")){
+      if(tb.dataset.top!=="1")return;
+      const s=st.stacks.find(s=>s.id===+tb.dataset.sid);if(!s)return;
+      const r=s.balls.pop();if(!s.balls.length)st.stacks.splice(st.stacks.indexOf(s),1);
+      render();
+      d={r,cx:s.cx,off:p.x-s.cx,sx:e.clientX,sy:e.clientY,moved:false,fresh:false,dist:0,ang:0};
+    }else{
+      if(!snowAt(p.x,p.y))return;
+      erase(p.x,p.y);
+      d={r:8,cx:p.x,off:0,sx:e.clientX,sy:e.clientY,moved:false,fresh:true,dist:0,ang:0};
+    }
+    d.el=mkBall(d.r);d.el.classList.add("xdrag");card.appendChild(d.el);placeDrag();
     if(card.setPointerCapture)card.setPointerCapture(e.pointerId);
   });
   card.addEventListener("pointermove",e=>{
-    if(mode!=="wipe")return;
-    if(Math.hypot(e.clientX-sx,e.clientY-sy)>6)moved=true;
-    const p=local(e);erase(p.x,p.y);
+    if(!d)return;
+    const p=local(e);
+    const nx=p.x-d.off, step=nx-d.cx;
+    d.dist+=Math.abs(step);d.ang+=step/d.r*57.3;d.cx=nx;
+    if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>6)d.moved=true;
+    if(d.fresh){erase(p.x,p.y);d.r=Math.min(24,8+d.dist*0.06)}
+    placeDrag();
   });
-  const end=e=>{if(mode!=="wipe")return;if(!moved){xPlaceMan(card,local(e).x)}mode=null};
-  card.addEventListener("pointerup",end);
-  card.addEventListener("pointercancel",()=>{mode=null});
-  card.addEventListener("touchmove",e=>{if(mode==="wipe")e.preventDefault()},{passive:false});
-  card.appendChild(cv);
+  const finish=e=>{
+    if(!d)return;
+    const p=local(e);const x=d.cx;
+    const out=x<0||x>w||p.y>46;
+    if(d.moved||d.fresh)sup();
+    if(out){fall(d.el)}
+    else{
+      const t=st.stacks.find(s=>Math.abs(s.cx-x)<Math.max(10,d.r*0.7));
+      if(t)t.balls.push(d.r);
+      else st.stacks.push({id:st.nid++,cx:x,balls:[d.r]});
+      d.el.remove();render();
+    }
+    d=null;
+  };
+  card.addEventListener("pointerup",finish);
+  card.addEventListener("pointercancel",finish);
 }
 function setAiIcon(xm){
   document.querySelectorAll("#aiFab i, .aiNav i").forEach(ic=>{
@@ -3386,7 +3445,7 @@ function xmasSync(){
   const on=!!f&&f.name==="Weihnachtsferien";
   syncSnow(on);setAiIcon(on);
   if(on){document.querySelectorAll(".c").forEach(c=>{if(c.parentElement&&c.parentElement.closest(".c"))return;xCap(c)})}
-  else{document.querySelectorAll(".xcapC,.xman").forEach(n=>n.remove());document.querySelectorAll(".xmasCard").forEach(c=>{c.classList.remove("xmasCard");delete c.dataset.xcap})}
+  else{document.querySelectorAll(".xcapC,.xman,.xstk,.xdrag").forEach(n=>n.remove());document.querySelectorAll(".xmasCard").forEach(c=>{c.classList.remove("xmasCard");delete c.dataset.xcap})}
 }
 xmasSync();setInterval(xmasSync,3000);
 
