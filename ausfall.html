@@ -559,6 +559,7 @@ body:has(#ov.on) #aiFab,body:has(#chatP[style*="flex"]) #aiFab{opacity:0;pointer
 @keyframes wxFlash{0%,100%{opacity:0}1.5%{opacity:1}3%{opacity:.15}4.5%{opacity:.9}7%{opacity:0}}
 #wxfx .bolt{position:absolute;top:2%;width:64px;height:auto;opacity:0;filter:drop-shadow(0 0 8px #fde68a);animation:wxBolt 7s infinite}
 @keyframes wxBolt{0%,100%{opacity:0}1.5%{opacity:1}3%{opacity:.1}4.5%{opacity:.95}7%{opacity:0}}
+#wxlabel{position:fixed;left:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:44;font-size:.72rem;color:var(--mu);background:var(--glass,rgba(0,0,0,.25));padding:4px 9px;border-radius:999px;pointer-events:none}
 </style>
 <style>
 .navThumb{transition:transform .5s cubic-bezier(.3,1.25,.5,1)!important;will-change:transform}
@@ -882,6 +883,7 @@ html[data-theme=light] .sh,html[data-theme=light] .sh *{color:#0b1f3a!important;
 <path d="M-2.4-6.6L0-8 2.4-6.6M-2.4 6.6L0 8 2.4 6.6M-6.6-2.4L-8 0-6.6 2.4M6.6-2.4L8 0 6.6 2.4"/>
 </g></symbol></defs></svg>
 <div id="wxfx" aria-hidden="true"></div>
+<div id="wxlabel"></div>
 <div class="xmas-only" aria-hidden="true">
   <div id="xmas-snow"></div>
   <div class="xmas-tree xmas-tree-l"><svg viewBox="0 -14 100 160"><use href="#xmas-tree"/></svg></div>
@@ -983,7 +985,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>(s||"").toLowerCase().replace(/[^a-zäöüß0-9]+/g,"-").replace(/^-|-$/g,"");
 let USER=null,ORT=null,PICK={city:null},RES=[],T=null,TIMER=null,PROFIL={};
-const CHAT_URL="https://schule-tan-xi.vercel.app/api/chat";
+const CHAT_URL="https://marc5us-schule.netlify.app/.netlify/functions/chat";
 
 /* ---------- Profil (Bundesland, Schulart, Klasse) ---------- */
 async function loadProfil(){
@@ -1206,9 +1208,22 @@ onAuthStateChanged(auth,async u=>{USER=u;ORT=await loadOrt();PROFIL=await loadPr
   }
   window.wxNow=async function(o){
     if(!host()||!o||!o.lat)return;
-    let cond="dry";
-    try{const j=await fetch(`https://api.brightsky.dev/current_weather?lat=${o.lat}&lon=${o.lon}`).then(r=>r.json());cond=(j.weather&&j.weather.condition)||"dry"}catch(e){}
-    mode=cond==="thunderstorm"?"storm":(cond==="rain"||cond==="hail"||cond==="sleet")?"rain":cond==="snow"?"snow":null;
+    let cond="dry",pr=0,age=999;
+    try{
+      const j=await fetch(`https://api.brightsky.dev/current_weather?lat=${o.lat}&lon=${o.lon}`).then(r=>r.json());
+      const w=j.weather||{};
+      cond=w.condition||"dry";
+      pr=Number(w.precipitation_10)||0;                       // mm in den letzten 10 Min.
+      age=w.timestamp?(Date.now()-Date.parse(w.timestamp))/60000:999;
+    }catch(e){}
+    // Nur echte, frische Messungen zeigen: Niederschlag muss gemessen sein und die Daten dürfen höchstens 90 Min. alt sein
+    const nass=["rain","sleet","hail","thunderstorm","snow"].includes(cond)&&pr>0&&age<=90;
+    mode=!nass?null:cond==="thunderstorm"?"storm":cond==="snow"?"snow":"rain";
+    const lbl=document.getElementById("wxlabel");
+    if(lbl){
+      const namen={dry:"trocken",fog:"Nebel",rain:"Regen",sleet:"Schneeregen",snow:"Schnee",hail:"Hagel",thunderstorm:"Gewitter"};
+      lbl.textContent="Wetter jetzt: "+(age<=90?(namen[cond]||cond):"keine aktuellen Daten")+(pr>0?` · ${pr.toString().replace(".",",")} mm`:"");
+    }
     ensure();
     bolt=null;flashA=0;flick=0;nextStorm=performance.now()/1000+1.5;
     if(mode){spawn(mode);if(!raf){last=0;raf=requestAnimationFrame(loop)}}
