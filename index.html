@@ -3347,6 +3347,8 @@ function xPlaceMan(card,x){
 }
 const X_HAT_SVG=`<svg viewBox="0 0 40 40" overflow="visible"><circle cx="15" cy="19" r="2" fill="#111"/><circle cx="25" cy="19" r="2" fill="#111"/><path d="M19 22 L27 24 L19 25Z" fill="#f97316"/><rect x="9" y="-6" width="22" height="5" rx="1" fill="#111827"/><rect x="13" y="-18" width="14" height="13" fill="#111827"/></svg>`;
 const X_FACE_SVG=`<svg viewBox="0 0 40 40" overflow="visible"><circle cx="15" cy="19" r="2" fill="#111"/><circle cx="25" cy="19" r="2" fill="#111"/><path d="M19 22 L27 24 L19 25Z" fill="#f97316"/></svg>`;
+const XMAS_DECOR=true;
+const XMAS_SURF=false;
 let XS=[],XD=null,XSUP=false,XID=1;
 function xOrigin(S){if(S.kind==="ground")return {x:0,y:window.innerHeight};const r=S.card.getBoundingClientRect();return {x:r.left,y:r.top}}
 function xOv(){let o=document.getElementById("xov");if(!o){o=document.createElement("div");o.id="xov";document.getElementById("xsnowLayer").appendChild(o)}return o}
@@ -3513,9 +3515,9 @@ function setAiIcon(xm){
 }
 function xmasSync(){
   let f=null;try{f=ferienInfo(new Date())}catch(e){}
-  const on=!!f&&f.name==="Weihnachtsferien";
+  const on=XMAS_DECOR&&!!f&&f.name==="Weihnachtsferien";
   syncSnow(on);setAiIcon(on);
-  if(on){
+  if(on&&XMAS_SURF){
     if(!XS.some(S=>S.kind==="ground")){const G=xMake("ground");if(G)XS.push(G)}
     document.querySelectorAll(".c").forEach(c=>{
       if(c.parentElement&&c.parentElement.closest(".c"))return;
