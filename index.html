@@ -4163,7 +4163,7 @@ function fillSnow() {
 </script>
 <script id="fgContrast">
 /* Lesbarkeit: Schrift passt sich dem Hintergrund an (Kästchen, Buttons, Kalender, Wochentage) */
-(()=>{
+(()=>{return;
   const lum=rgb=>{const m=rgb.match(/\d+(\.\d+)?/g);if(!m||m.length<3)return null;const c=m.slice(0,3).map(v=>{v=Number(v)/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]};
   const alphaOf=c=>{const m=c.match(/[\d.]+/g);return m&&m.length>3?Number(m[3]):1};
   const effBg=el=>{let e=el;while(e&&e.nodeType===1){const c=getComputedStyle(e).backgroundColor;if(c&&c!=="transparent"&&alphaOf(c)>0.5)return c;e=e.parentElement}return "rgb(5, 9, 20)"};
