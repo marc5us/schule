@@ -3349,6 +3349,81 @@ function xPlaceMan(card,x){
 }
 const X_HAT_SVG=`<svg viewBox="0 0 40 40" overflow="visible"><circle cx="15" cy="19" r="2" fill="#111"/><circle cx="25" cy="19" r="2" fill="#111"/><path d="M19 22 L27 24 L19 25Z" fill="#f97316"/><rect x="9" y="-6" width="22" height="5" rx="1" fill="#111827"/><rect x="13" y="-18" width="14" height="13" fill="#111827"/></svg>`;
 const X_FACE_SVG=`<svg viewBox="0 0 40 40" overflow="visible"><circle cx="15" cy="19" r="2" fill="#111"/><circle cx="25" cy="19" r="2" fill="#111"/><path d="M19 22 L27 24 L19 25Z" fill="#f97316"/></svg>`;
+const XEGG=String.raw`               ++++-------.................-------...........-------+++++############               
+               +####################################################################-               
+               -####################################################################-               
+               -#####################################################################               
+               -####################################################################+               
+               -####################################################################+               
+               .########-.............................----------+++++++++------------               
+               .########-.                                                                          
+               .########-.                                                                          
+               .########-.                                                                          
+               .########--                                                                          
+               .########--                                                                          
+               .####################+....                                                           
+               .#########################+--                                                        
+               .############################++.                                                     
+               -################################                                                    
+               -##################################                                                  
+               -----...........---+##############+#                                                 
+                                    +++#############                                                
+                                       #############+                                               
+                                        .############                                               
+                                          ##########++                                              
+                                          #+#########+                                              
+                                           ##########+                                              
+                                           ##########+                                              
+                                           ##########+                                              
+                                           +##########                                              
+                                          ++########++                                              
+                                          +##########                                               
+                                         +#########+#                                               
+                                       -+###########                                                
+                                     -+############.                                                
+                                  +++#############.                                                 
+               #---------------+#################                                                   
+               ###############################+#                                                    
+               #############################+#                                                      
+               #############################                                                        
+               #######################-##                                                           
+               #-----------------###-                                                               
+
+                                             /$$$$$$$                     
+                                            | $$____/                     
+ /$$$$$$/$$$$   /$$$$$$   /$$$$$$   /$$$$$$$| $$       /$$   /$$  /$$$$$$$
+| $$_  $$_  $$ |____  $$ /$$__  $$ /$$_____/| $$$$$$$ | $$  | $$ /$$_____/
+| $$ \ $$ \ $$  /$$$$$$$| $$  \__/| $$      |_____  $$| $$  | $$|  $$$$$$ 
+| $$ | $$ | $$ /$$__  $$| $$      | $$       /$$  \ $$| $$  | $$ \____  $$
+| $$ | $$ | $$|  $$$$$$$| $$      |  $$$$$$$|  $$$$$$/|  $$$$$$/ /$$$$$$$/
+|__/ |__/ |__/ \_______/|__/       \_______/ \______/  \______/ |_______/`;
+(function(){
+  let taps=[],t0=0;
+  document.addEventListener("click",e=>{
+    const lg=e.target.closest&&e.target.closest('svg[aria-label="marc5us"]');
+    if(!lg)return;
+    const now=Date.now();if(now-t0>2000)taps=[];t0=now;taps.push(1);
+    if(taps.length<5)return;taps=[];
+    showEgg();
+  },true);
+  function showEgg(){
+    if(document.getElementById("xegg"))return;
+    console.log(XEGG);
+    const o=document.createElement("div");o.id="xegg";
+    o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(3,6,18,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer";
+    o.innerHTML='<pre style="margin:0;color:#7dd3fc;font:11px/1.25 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-width:100%;max-height:100%;text-shadow:0 0 6px rgba(125,211,252,.5)"></pre>';
+    if(!document.getElementById("xeggCss")){const s=document.createElement("style");s.id="xeggCss";s.textContent="@keyframes xeggHue{0%,100%{text-shadow:0 0 6px #7dd3fc}50%{text-shadow:0 0 12px #f472b6}}.xeggShine{animation:xeggHue 3s ease-in-out infinite}";document.head.appendChild(s)}
+    const pre=o.querySelector("pre");let i=0;
+    const t=setInterval(()=>{
+      i=Math.min(XEGG.length,i+30);
+      const done=i>=XEGG.length;
+      pre.textContent=done?XEGG:XEGG.slice(0,i)+(Math.floor(Date.now()/250)%2?"\u2588":" ");
+      if(done){clearInterval(t);pre.classList.add("xeggShine")}
+    },16);
+    o.addEventListener("click",()=>o.remove());
+    document.body.appendChild(o);
+  }
+})();
 const XMAS_DECOR=true;
 const XMAS_SURF=false;
 let XS=[],XD=null,XSUP=false,XID=1;
