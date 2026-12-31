@@ -1226,76 +1226,16 @@ html[data-theme=light] .cm.ca code{color:#0b5ed7;background:rgba(59,130,246,.10)
 .cwel::before{display:none!important}
 </style>
 <style id="redesign">
-/* ===== Modernes Design ===== */
-:root,html[data-theme=dark]{color-scheme:dark;--bg:#0a0a0b;--surface:#131315;--surface-2:#1b1b1f;--tx:#f4f4f5;--mu:#8e8e96;--line:rgba(255,255,255,.07);--line-2:rgba(255,255,255,.12);--pr:#7c83ff;--pr2:#6a71f0;--c:#7c83ff;--gr:#7c83ff;--glass:#131315;--glass-2:#1b1b1f;--gbd:rgba(255,255,255,.07);--gin:transparent;--shadow:0 1px 0 rgba(255,255,255,.03) inset,0 12px 32px -16px rgba(0,0,0,.6);--glow:0 0 0 3px rgba(124,131,255,.25);--bd:var(--gbd);--cd:var(--glass);--fb:#131315;--ring:rgba(255,255,255,.08);--ring-s:rgba(255,255,255,.1);--on:#fff}
-html[data-theme=light]{color-scheme:light;--bg:#f6f6f7;--surface:#ffffff;--surface-2:#f2f2f4;--tx:#0b0b0c;--mu:#6e6e76;--line:#e8e8ec;--line-2:#d6d6dc;--pr:#4f52e8;--pr2:#4347d6;--c:#4f52e8;--gr:#4f52e8;--glass:#ffffff;--glass-2:#f2f2f4;--gbd:#e8e8ec;--gin:transparent;--shadow:0 1px 2px rgba(10,10,20,.04),0 10px 28px -18px rgba(10,10,20,.18);--glow:0 0 0 3px rgba(79,82,232,.18);--fb:#ffffff;--ring:#e8e8ec;--ring-s:#e8e8ec}
-
-html,body{background:var(--bg)!important}
-body{background-image:none!important}
-*{font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-font-smoothing:antialiased}
-h2{font-size:1.5rem;font-weight:700;letter-spacing:-.03em;line-height:1.15}
-h3{letter-spacing:-.01em}
-.sub{font-size:.82rem;line-height:1.5}
-.c h3{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--mu)}
-
-/* Flächen */
-.glass,.c,.sc,.step,details,.warn,.tabs,nav,.sh,#toast,.chip,.xev,.upd-p,.li,.les{
-  background:var(--surface)!important;border:1px solid var(--line)!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-  box-shadow:var(--shadow)!important;border-radius:18px!important}
-.c{padding:18px}
-.sc{border-top:1px solid var(--line)!important;border-left:3px solid var(--c)!important}
-.hero{background:var(--surface)!important;border-left:3px solid var(--c)!important}
-.li,.les{background:transparent!important;box-shadow:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important}
-.li:last-child,.les:last-child{border-bottom:0!important}
-
-/* Bewegung: dezent */
-button,.sc,.chip,.c,.step,.li,.les,.xev{transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .2s!important}
-button:active,.sc:active,.chip:active,.c:active{transform:scale(.985)!important}
-@media(hover:hover){
-  .sc:hover,.c:hover,.step:hover,.xev:hover{transform:none!important;border-color:var(--line-2)!important}
-  .li:hover,.les:hover{background:var(--surface-2)!important}
-}
-
-/* Buttons */
-.btn{background:var(--pr)!important;background-size:auto!important;color:#fff!important;border:0!important;border-radius:12px!important;padding:12px 18px!important;font-weight:600!important;font-size:.9rem;box-shadow:none!important;letter-spacing:-.005em}
-.btn:hover{background:var(--pr2)!important}
-.btn.d{background:transparent!important;border:1px solid rgba(239,68,68,.5)!important;color:#ef4444!important}
-.btn[style*="glass-2"]{background:var(--surface-2)!important;color:var(--tx)!important;border:1px solid var(--line)!important}
-.x{border-radius:10px;color:var(--mu)}
-.x:hover{background:var(--surface-2);color:var(--tx)}
-.gbtn{border-radius:12px;box-shadow:none;border:1px solid var(--line-2)}
-
-/* Eingaben */
-input,select,textarea{background:var(--surface-2)!important;border:1px solid transparent!important;border-radius:12px!important;padding:12px 14px!important;box-shadow:none!important;color:var(--tx)}
-input:focus,select:focus,textarea:focus{background:var(--surface)!important;border-color:var(--pr)!important;box-shadow:var(--glow)!important;outline:0}
-input[type=checkbox]{accent-color:var(--pr)}
-
-/* Tabs als Segment-Control */
-.tabs{padding:4px!important;border-radius:14px!important;background:var(--surface-2)!important;box-shadow:none!important}
-.tabs button{border-radius:10px;color:var(--mu)}
-.tabs button.on{background:var(--surface)!important;color:var(--tx)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important}
-
-/* Chips */
-.chip{border-radius:12px!important}
-.chip.on{transform:none!important}
-
-/* Navigation */
-nav{border-radius:0!important;border-left:0!important;border-right:0!important;border-bottom:0!important;box-shadow:none!important;background:color-mix(in srgb,var(--surface) 92%,transparent)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
-nav button{color:var(--mu);font-weight:500}
-nav button.on,nav button[aria-current=page]{color:var(--tx)}
-nav button.on .ni,nav button[aria-current=page] .ni{color:var(--pr)}
-
-/* KI-Button */
-#aiFab{background:var(--pr)!important;box-shadow:0 8px 24px -8px var(--pr)!important;color:#fff!important}
-
-/* Weihnachts- und Spieldeko aus */
-#xsnowLayer,#xegg,#xov,.xtl,.xstar,#xmasLights,.xmas,#xeggOv{display:none!important}
-
-/* Overlay */
-.ov{background:rgba(0,0,0,.45)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-.sh{border-radius:22px 22px 0 0!important}
-.hd h2{margin:0}
+/* Version A: nur Farben und Flächen, keine Layout-Eingriffe */
+:root,html[data-theme=dark]{--bg:#0a0a0b;--surface:#131315;--surface-2:#1b1b1f;--tx:#f4f4f5;--mu:#8e8e96;--line:rgba(255,255,255,.07);--pr:#7c83ff;--pr2:#6a71f0;--c:#7c83ff;--gr:#7c83ff;--glass:#131315;--glass-2:#1b1b1f;--gbd:rgba(255,255,255,.07);--gin:transparent;--shadow:0 12px 32px -16px rgba(0,0,0,.6);--fb:#131315}
+html[data-theme=light]{--bg:#f6f6f7;--surface:#ffffff;--surface-2:#f2f2f4;--tx:#0b0b0c;--mu:#6e6e76;--line:#e8e8ec;--pr:#4f52e8;--pr2:#4347d6;--c:#4f52e8;--gr:#4f52e8;--glass:#ffffff;--glass-2:#f2f2f4;--gbd:#e8e8ec;--gin:transparent;--shadow:0 10px 28px -18px rgba(10,10,20,.18);--fb:#ffffff}
+html,body{background:var(--bg)}
+h2{letter-spacing:-.02em}
+.c,.sc,.hero,details{background:var(--surface);border-color:var(--line);border-radius:18px}
+.btn{background:var(--pr);color:#fff;border-radius:12px;font-weight:600}
+.btn:hover{background:var(--pr2)}
+input,select,textarea{background:var(--surface-2);border-color:var(--line);border-radius:12px;color:var(--tx)}
+#xsnowLayer{display:none}
 </style>
 
 </head>
