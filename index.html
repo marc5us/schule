@@ -4181,7 +4181,7 @@ function fillSnow() {
   };
   const fixBadge=el=>{const t=(el.textContent||"").trim();if(!t||t.length>3)return;const cs=getComputedStyle(el);const bg=cs.backgroundColor;if(!bg||bg==="transparent"||alphaOf(bg)<0.5)return;const L=lum(bg);if(L==null)return;setFg(el,L>0.45?"#0b1f3a":"#ffffff")};
   let raf=0;
-  const run=()=>{raf=0;document.querySelectorAll("body *").forEach(el=>{if(el.closest(".bd,.cell,.subchips,#xsnowLayer,#xegg,#xeggSrc,button,a,.btn,nav"))return;fixBadge(el);fixText(el)})};
+  const run=()=>{raf=0;document.querySelectorAll("body *").forEach(el=>{if(el.closest(".bd,.cell,.subchips,#xsnowLayer,#xegg,#xeggSrc,button,a,.btn,nav,.hero,.holHero"))return;fixBadge(el);fixText(el)})};
   const sched=()=>{if(!raf)raf=requestAnimationFrame(run)};
   new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true});
   new MutationObserver(sched).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
