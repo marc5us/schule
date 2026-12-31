@@ -1793,9 +1793,10 @@ function eggFound(id){
   eggSave(id);
   EGG_Q.push(id);
   if(eggCount()>=3&&!eggHave("sammler")){eggSave("sammler");EGG_Q.push("sammler")}
+  if(id==="marc5us")EGG_Q.push("ascii");
   if(!EGG_OPEN)eggNext();
 }
-function eggNext(){const id=EGG_Q.shift();if(!id){EGG_OPEN=false;return}EGG_OPEN=true;eggOverlay(id)}
+function eggNext(){const id=EGG_Q.shift();if(!id){EGG_OPEN=false;return}EGG_OPEN=true;if(id==="ascii"){xEggShow(()=>eggNext());return}eggOverlay(id)}
 const EGG_CSS=`.eggOv{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--bg);color:var(--tx);opacity:0;transition:opacity .3s;padding:24px;box-sizing:border-box;overflow:hidden}
 .eggOv.on{opacity:1}
 .eggCv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
@@ -3397,33 +3398,26 @@ const XEGG=String.raw`               ++++-------.................-------........
 | $$ | $$ | $$ /$$__  $$| $$      | $$       /$$  \ $$| $$  | $$ \____  $$
 | $$ | $$ | $$|  $$$$$$$| $$      |  $$$$$$$|  $$$$$$/|  $$$$$$/ /$$$$$$$/
 |__/ |__/ |__/ \_______/|__/       \_______/ \______/  \______/ |_______/`;
-(function(){
-  let taps=[],t0=0;
-  document.addEventListener("click",e=>{
-    const lg=e.target.closest&&e.target.closest('svg[aria-label="marc5us"]');
-    if(!lg)return;
-    const now=Date.now();if(now-t0>2000)taps=[];t0=now;taps.push(1);
-    if(taps.length<5)return;taps=[];
-    showEgg();
-  },true);
-  function showEgg(){
-    if(document.getElementById("xegg"))return;
-    console.log(XEGG);
-    const o=document.createElement("div");o.id="xegg";
-    o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(3,6,18,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:pointer";
-    o.innerHTML='<pre style="margin:0;color:#7dd3fc;font:11px/1.25 ui-monospace,Menlo,Consolas,monospace;overflow:auto;max-width:100%;max-height:100%;text-shadow:0 0 6px rgba(125,211,252,.5)"></pre>';
-    if(!document.getElementById("xeggCss")){const s=document.createElement("style");s.id="xeggCss";s.textContent="@keyframes xeggHue{0%,100%{text-shadow:0 0 6px #7dd3fc}50%{text-shadow:0 0 12px #f472b6}}.xeggShine{animation:xeggHue 3s ease-in-out infinite}";document.head.appendChild(s)}
-    const pre=o.querySelector("pre");let i=0;
-    const t=setInterval(()=>{
-      i=Math.min(XEGG.length,i+30);
-      const done=i>=XEGG.length;
-      pre.textContent=done?XEGG:XEGG.slice(0,i)+(Math.floor(Date.now()/250)%2?"\u2588":" ");
-      if(done){clearInterval(t);pre.classList.add("xeggShine")}
-    },16);
-    o.addEventListener("click",()=>o.remove());
-    document.body.appendChild(o);
-  }
-})();
+const XEGG_CSS=`#xegg{position:fixed;inset:0;z-index:99999;background:rgba(3,6,18,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));box-sizing:border-box;cursor:pointer;overflow:hidden}
+.xeggBox{max-width:100%;color:#7dd3fc;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.2;white-space:pre;text-shadow:0 0 6px rgba(125,211,252,.5)}
+.xeggLn{display:block;opacity:0;animation:xeggIn .6s cubic-bezier(.2,.8,.3,1) both calc(var(--i)*35ms),xeggWave 3.4s ease-in-out infinite calc(.6s + var(--i)*70ms)}
+.xeggHint{margin-top:16px;color:#94a3b8;font:13px system-ui,sans-serif;animation:xeggWave 2s ease-in-out infinite}
+@keyframes xeggIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+@keyframes xeggWave{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) translateX(2px)}}`;
+function xEggShow(done){
+  if(document.getElementById("xegg")){if(done)done();return}
+  if(!document.getElementById("xeggCss")){const s=document.createElement("style");s.id="xeggCss";s.textContent=XEGG_CSS;document.head.appendChild(s)}
+  const lines=XEGG.split("\n");
+  const maxw=Math.max(...lines.map(l=>l.length));
+  const o=document.createElement("div");o.id="xegg";
+  const box=document.createElement("div");box.className="xeggBox";
+  box.style.fontSize=`min(12px, calc((100vw - 40px) / ${(maxw*0.6).toFixed(1)}), calc((100vh - 90px) / ${(lines.length*1.2).toFixed(1)}))`;
+  lines.forEach((ln,i)=>{const s=document.createElement("span");s.className="xeggLn";s.style.setProperty("--i",i);s.textContent=ln||" ";box.appendChild(s)});
+  const hint=document.createElement("div");hint.className="xeggHint";hint.textContent="Tippen zum Schließen";
+  o.appendChild(box);o.appendChild(hint);
+  o.addEventListener("click",()=>{o.remove();if(done)done()});
+  document.body.appendChild(o);
+}
 const XMAS_DECOR=true;
 const XMAS_SURF=false;
 let XS=[],XD=null,XSUP=false,XID=1;
@@ -4298,5 +4292,53 @@ onValue(ref(db,"wartung"),snap=>{
   }else{ov.classList.remove("on");ov.innerHTML=""}
 });
 </script>
+<pre id="xeggSrc" hidden>               ++++-------.................-------...........-------+++++############               
+               +####################################################################-               
+               -####################################################################-               
+               -#####################################################################               
+               -####################################################################+               
+               -####################################################################+               
+               .########-.............................----------+++++++++------------               
+               .########-.                                                                          
+               .########-.                                                                          
+               .########-.                                                                          
+               .########--                                                                          
+               .########--                                                                          
+               .####################+....                                                           
+               .#########################+--                                                        
+               .############################++.                                                     
+               -################################                                                    
+               -##################################                                                  
+               -----...........---+##############+#                                                 
+                                    +++#############                                                
+                                       #############+                                               
+                                        .############                                               
+                                          ##########++                                              
+                                          #+#########+                                              
+                                           ##########+                                              
+                                           ##########+                                              
+                                           ##########+                                              
+                                           +##########                                              
+                                          ++########++                                              
+                                          +##########                                               
+                                         +#########+#                                               
+                                       -+###########                                                
+                                     -+############.                                                
+                                  +++#############.                                                 
+               #---------------+#################                                                   
+               ###############################+#                                                    
+               #############################+#                                                      
+               #############################                                                        
+               #######################-##                                                           
+               #-----------------###-                                                               
+
+                                             /$$$$$$$                     
+                                            | $$____/                     
+ /$$$$$$/$$$$   /$$$$$$   /$$$$$$   /$$$$$$$| $$       /$$   /$$  /$$$$$$$
+| $$_  $$_  $$ |____  $$ /$$__  $$ /$$_____/| $$$$$$$ | $$  | $$ /$$_____/
+| $$ \ $$ \ $$  /$$$$$$$| $$  \__/| $$      |_____  $$| $$  | $$|  $$$$$$ 
+| $$ | $$ | $$ /$$__  $$| $$      | $$       /$$  \ $$| $$  | $$ \____  $$
+| $$ | $$ | $$|  $$$$$$$| $$      |  $$$$$$$|  $$$$$$/|  $$$$$$/ /$$$$$$$/
+|__/ |__/ |__/ \_______/|__/       \_______/ \______/  \______/ |_______/</pre>
 </body>
 </html>
