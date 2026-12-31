@@ -3582,8 +3582,10 @@ if(!window._xTick){
 function setAiIcon(xm){
   document.querySelectorAll("#aiFab i, .aiNav i").forEach(ic=>{
     if(ic.dataset.orig===undefined)ic.dataset.orig=ic.innerHTML;
+    const b=ic.closest("#aiFab, .aiNav");if(b)b.classList.toggle("xmasFab",!!xm);
+    if(ic.dataset.xm===String(!!xm))return;
+    ic.dataset.xm=String(!!xm);
     ic.innerHTML=xm?XMAS_AI:ic.dataset.orig;
-    const b=ic.closest("#aiFab, .aiNav");if(b)b.classList.toggle("xmasFab",xm);
   });
 }
 function xmasSync(){
@@ -4179,7 +4181,7 @@ function fillSnow() {
   };
   const fixBadge=el=>{const t=(el.textContent||"").trim();if(!t||t.length>3)return;const cs=getComputedStyle(el);const bg=cs.backgroundColor;if(!bg||bg==="transparent"||alphaOf(bg)<0.5)return;const L=lum(bg);if(L==null)return;setFg(el,L>0.45?"#0b1f3a":"#ffffff")};
   let raf=0;
-  const run=()=>{raf=0;document.querySelectorAll("body *").forEach(el=>{if(el.closest(".bd,.cell,.subchips"))return;fixBadge(el);fixText(el)})};
+  const run=()=>{raf=0;document.querySelectorAll("body *").forEach(el=>{if(el.closest(".bd,.cell,.subchips,#xsnowLayer,#xegg,#xeggSrc"))return;fixBadge(el);fixText(el)})};
   const sched=()=>{if(!raf)raf=requestAnimationFrame(run)};
   new MutationObserver(sched).observe(document.body,{childList:true,subtree:true,characterData:true});
   new MutationObserver(sched).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
@@ -4249,6 +4251,9 @@ kick();
 @keyframes wartUp{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 #wartBox{width:100%;max-width:470px;max-height:calc(100dvh - 32px);overflow:auto;text-align:center;background:#fff;color:#0b1f3a;border-radius:24px;padding:26px 24px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
 html[data-theme=dark] #wartBox{background:#0f1a2e;color:#eef4ff}
+#wartOv.full{padding:0;background:#050914;-webkit-backdrop-filter:none;backdrop-filter:none}
+#wartOv.full #wartBox{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(28px,env(safe-area-inset-top,0px)) 24px max(28px,env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#wartBox .wlogo{display:block;width:88px;height:88px;border-radius:22px;margin:0 auto 14px;box-shadow:0 0 40px #3b82f655}
 #wartBox .wpill{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:999px;margin-bottom:10px;color:#c62828;background:rgba(198,40,40,.11)}
 #wartBox.ok .wpill{color:#15803d;background:rgba(22,163,74,.14)}
 html[data-theme=dark] #wartBox .wpill{color:#ff6b6b;background:rgba(255,107,107,.15)}
@@ -4269,6 +4274,7 @@ const db=getDatabase(getApp());
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ov=document.createElement("div");ov.id="wartOv";document.body.appendChild(ov);
 let zuletzt="";
+function wKontaktHref(k){const t=String(k||"").trim();if(/@/.test(t))return "mailto:"+t;if(/^\+?[\d\s\/().-]{6,}$/.test(t)&&/\d/.test(t))return "tel:"+t.replace(/[^\d+]/g,"");return "mailto:"+t}
 onValue(ref(db,"wartung"),snap=>{
   const w=snap.val()||{};
   const farbe=/^#[0-9a-fA-F]{6}$/.test(w.farbe||"")?w.farbe:"#c62828";
@@ -4277,21 +4283,21 @@ onValue(ref(db,"wartung"),snap=>{
   const pill=`<div class="wpill" style="color:${farbe};background:color-mix(in srgb,${farbe} 14%,transparent)">${esc(w.status||"Wartung")}</div>`;
   const text=esc(w.text||"").replace(/\n/g,"<br>");
   if(w.modus==="wartung"){
-    ov.innerHTML=`<div id="wartBox" role="dialog" aria-modal="true">${pill}<h2>${esc(w.titel)}</h2>
+    ov.classList.add("full");ov.innerHTML=`<div id="wartBox" role="dialog" aria-modal="true"><img class="wlogo" src="/icons/icon-512.png" alt="">${pill}<h2>${esc(w.titel)}</h2>
       <p>${text}</p>${w.datum?`<p><b>${esc(w.datum)}</b></p>`:""}
       ${w.signatur?`<p class="wsig">${esc(w.signatur)}</p>`:""}
-      ${w.kontakt?`<div class="wcontact">Kontakt: <a href="mailto:${esc(w.kontakt)}">${esc(w.kontakt)}</a></div>`:""}</div>`;
+      ${w.kontakt?`<div class="wcontact">Kontakt: <a href="${esc(wKontaktHref(w.kontakt))}">${esc(w.kontakt)}</a></div>`:""}</div>`;
     ov.classList.add("on");
   }else if(w.modus==="online"){
     const key="wartung_online_"+(w.id||"");
     let gesehen=false;try{gesehen=!!localStorage.getItem(key)}catch(e){}
     if(gesehen){ov.classList.remove("on");return}
-    ov.innerHTML=`<div id="wartBox" class="ok" role="dialog" aria-modal="true">${pill}<h2>${esc(w.titel)}</h2>
+    ov.classList.remove("full");ov.innerHTML=`<div id="wartBox" class="ok" role="dialog" aria-modal="true">${pill}<h2>${esc(w.titel)}</h2>
       ${text?`<p>${text}</p>`:""}${w.datum?`<p><b>${esc(w.datum)}</b></p>`:""}
       <button id="wartOk" type="button">Verstanden</button></div>`;
     ov.classList.add("on");
     document.getElementById("wartOk").onclick=()=>{ov.classList.remove("on");try{localStorage.setItem(key,"1")}catch(e){}};
-  }else{ov.classList.remove("on");ov.innerHTML=""}
+  }else{ov.classList.remove("on","full");ov.innerHTML=""}
 });
 </script>
 <pre id="xeggSrc" hidden>               ++++-------.................-------...........-------+++++############               
