@@ -356,7 +356,7 @@ html,body{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{--g1:#4ade80;--g2:#a3e635;--g3:#facc15;--g4:#fb923c;--g5:#f87171;--g6:#ef4444;--sp:rgba(255,255,255,.38);--gl:linear-gradient(145deg,rgba(255,255,255,.08),rgba(255,255,255,.012))}
 html[data-theme=light]{--g1:#16a34a;--g2:#65a30d;--g3:#ca8a04;--g4:#ea580c;--g5:#dc2626;--g6:#991b1b;--sp:#fff;--bg:#edf1f8;--gl:linear-gradient(145deg,rgba(255,255,255,.7),rgba(255,255,255,.34))}
 body{background-image:radial-gradient(60% 45% at 8% 0%,rgba(80,140,255,.30),transparent 70%),radial-gradient(50% 40% at 100% 35%,rgba(120,110,255,.18),transparent 70%),radial-gradient(60% 45% at 70% 100%,rgba(60,190,230,.2),transparent 70%)}
-html[data-theme=light] body{background-image:radial-gradient(60% 45% at 8% 0%,rgba(90,150,255,.35),transparent 70%),radial-gradient(50% 40% at 100% 35%,rgba(150,140,255,.22),transparent 70%),radial-gradient(60% 45% at 70% 100%,rgba(90,200,235,.28),transparent 70%)}
+html[data-theme=light] body{background-image:none}
 .glass,.c,.sc,.step,details,.warn,.tabs,.sh,#toast,.chip,.xev,.upd-p{background:var(--gl);-webkit-backdrop-filter:blur(30px) saturate(200%);backdrop-filter:blur(30px) saturate(200%);border:1px solid var(--gbd);box-shadow:inset 0 1px 0 var(--sp),inset 0 -1px 0 rgba(255,255,255,.04),0 12px 32px rgba(0,0,0,.2)}
 html[data-theme=light] .c,html[data-theme=light] .sc,html[data-theme=light] details,html[data-theme=light] .sh{box-shadow:inset 0 1px 0 #fff,0 10px 30px rgba(30,60,120,.1)}
 .c .li,.c .les,.c .xev,.sh .li,.sh .les,.sh .xev{background:var(--glass);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
@@ -744,7 +744,8 @@ form.on>*:nth-child(2){animation-delay:.05s}form.on>*:nth-child(3){animation-del
 /* Datenschutz-Checkbox Registrierung */
 .legalChk{display:flex;align-items:flex-start;gap:10px;text-align:left;font-size:.82rem;line-height:1.45;color:var(--mu);margin:4px 0 12px;cursor:pointer}
 .legalChk input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--pr)}
-.legalChk .lk{font-size:inherit}
+.legalChk span{flex:1;min-width:0}
+.legalChk .lk{font-size:inherit;display:inline;text-align:left;line-height:inherit;white-space:normal}
 
 
 /* ---- Fixes: Logo, Aufnahmeleiste, Sprachnachricht ---- */
@@ -1396,7 +1397,7 @@ html[data-theme=light] .cm.ca code{color:#0b5ed7;background:rgba(59,130,246,.10)
   <div class="tabs"><button class="on" data-a="tab" data-id="lf">Anmelden</button><button data-a="tab" data-id="rf">Registrieren</button></div>
   <div>
     <form id="lf" class="on"><input id="lu" placeholder="Benutzername" autocomplete="username" required><input id="lp" type="password" placeholder="Passwort" autocomplete="current-password" required><button class="btn w">Anmelden</button></form>
-    <form id="rf"><input id="ru" placeholder="Benutzername wählen" autocomplete="username" required><input id="rp" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="new-password" required><select id="rgs" style="margin-bottom:8px"><option value="std">Notensystem: Standard 1–6</option><option value="punkte">Notensystem: Notenpunkte 1–15</option><option value="buchst">Notensystem: Buchstaben A–F</option></select><label class="legalChk"><input type="checkbox" id="rlegal" required> Ich habe die <button type="button" class="lk" data-a="legal">Datenschutz- und Nutzungshinweise</button> gelesen und akzeptiere sie.</label><button class="btn w">Konto erstellen</button></form>
+    <form id="rf"><input id="ru" placeholder="Benutzername wählen" autocomplete="username" required><input id="rp" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="new-password" required><select id="rgs" style="margin-bottom:8px"><option value="std">Notensystem: Standard 1–6</option><option value="punkte">Notensystem: Notenpunkte 1–15</option><option value="buchst">Notensystem: Buchstaben A–F</option></select><label class="legalChk"><input type="checkbox" id="rlegal" required><span>Ich habe die <button type="button" class="lk" data-a="legal">Datenschutz- und Nutzungshinweise</button> gelesen und akzeptiere sie.</span></label><button class="btn w">Konto erstellen</button></form>
   </div>
   <p class="legalL">Mit der Anmeldung akzeptierst du die <button type="button" class="lk" data-a="legal">Datenschutz- und Nutzungshinweise</button>. Bei der Registrierung bestätigst du sie per Häkchen.</p>
   <div style="display:flex;flex-direction:column;gap:12px"><span class="or">oder</span>
@@ -3005,7 +3006,7 @@ A.legal=()=>open(()=>sheet(`<div class="hd"><h2>Datenschutz &amp; Nutzungshinwei
 <b>1. Wer betreibt die App</b><br>
 marc5us Schule ist eine private Lern-App für Schülerinnen und Schüler. Sie ist kein offizielles Angebot einer Schule oder Behörde.<br><br><b>Verantwortlicher und Kontakt:</b> Marc Chmelnizki, E-Mail <a href="mailto:info.marc5us@gmail.com">info.marc5us@gmail.com</a>. Anfragen zu Datenschutz, Löschung oder Auskunft bitte an diese Adresse.<br>Die Benachrichtigungen (Push-Nachrichten) werden über <b>GitHub</b> bereitgestellt.<br><br>
 <b>2. Welche Daten gespeichert werden</b><br>
-Konto (Benutzername oder Google-Anmeldung, E-Mail), Profil- und Schulangaben (Name, Schule, Klasse, Schulart, Bundesland, Ort), Fächer, Noten und Notengewichte, Klassenarbeiten, Hausaufgaben, Stundenplan und Zeitraster, Kalendereinträge, Benachrichtigungseinstellungen, Profilbild, Feedback und Meldungen an den Support. Die App-Daten liegen in <b>Google Firebase</b> (Authentication und Realtime Database, Region u. a. europe-west1).<br><br>
+Konto (Benutzername oder Google-Anmeldung, E-Mail), Profil- und Schulangaben (Name, Schule, Klasse, Schulart, Bundesland, Ort), Fächer, Noten und Notengewichte, Klassenarbeiten, Hausaufgaben, Stundenplan und Zeitraster, Kalendereinträge, Benachrichtigungseinstellungen, Profilbild, Feedback, Meldungen an den Support und erreichte Abzeichen. Die App-Daten liegen in <b>Google Firebase</b> (Authentication und Realtime Database, Region u. a. europe-west1). Zusätzlich speichert dein Browser lokal auf dem Gerät einige Einstellungen, zum Beispiel die Darstellung hell/dunkel und welche Hinweise du schon gesehen hast.<br><br>
 <b>3. Admin-Zugriff</b><br>
 Der Betreiber bzw. Admin kann zur Betreuung der App technisch auf gespeicherte Kontodaten zugreifen – dazu können auch Noten, Fächer, Stundenplan, Hausaufgaben und Profilangaben gehören. Der Zugriff dient Support, Missbrauchsprävention und dem Betrieb der App, nicht der Weitergabe an Dritte ohne Rechtsgrundlage. Support-Codes oder von dir freigegebene Zugriffe können den Zugriff gezielt ermöglichen.<br><br>
 <b>4. KI-Assistent</b><br>
