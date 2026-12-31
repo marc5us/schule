@@ -4351,10 +4351,23 @@ onValue(ref(db,"wartung"),snap=>{
 <script id="topColor">
 (()=>{const m=document.querySelector('meta[name=theme-color]');if(!m)return;
 const parse=c=>{const v=(c||"").match(/[\d.]+/g);return v&&v.length>=3?{r:+v[0],g:+v[1],b:+v[2],a:v.length>3?+v[3]:1}:null};
-const eff=el=>{let e=el;while(e&&e.nodeType===1){const c=parse(getComputedStyle(e).backgroundColor);if(c&&c.a>0.3)return c;e=e.parentElement}return parse(getComputedStyle(document.documentElement).backgroundColor)||{r:5,g:9,b:20,a:1}};
+const shown=el=>{const cs=getComputedStyle(el);return cs.visibility==="visible"&&+cs.opacity>0.05&&cs.display!=="none"};
+const pick=()=>{
+  const list=document.elementsFromPoint(innerWidth/2,2);
+  for(const el of list){
+    if(el.nodeType!==1||!shown(el))continue;
+    let e=el;
+    while(e&&e.nodeType===1){
+      const cs=getComputedStyle(e);
+      if(cs.visibility==="visible"&&+cs.opacity>0.05){const c=parse(cs.backgroundColor);if(c&&c.a>0.3)return c}
+      e=e.parentElement;
+    }
+  }
+  return parse(getComputedStyle(document.documentElement).backgroundColor)||{r:5,g:9,b:20,a:1};
+};
 const hex=c=>'#'+[c.r,c.g,c.b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('');
 let last='';
-const run=()=>{const el=document.elementFromPoint(innerWidth/2,2);if(!el)return;const h=hex(eff(el));if(h!==last){last=h;m.setAttribute('content',h)}};
+const run=()=>{const h=hex(pick());if(h!==last){last=h;m.setAttribute('content',h)}};
 setInterval(run,700);
 addEventListener('scroll',run,{passive:true,capture:true});
 addEventListener('click',()=>setTimeout(run,60),true);
