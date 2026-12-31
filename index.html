@@ -1789,6 +1789,7 @@ function eggSave(id){EGG_LOCAL[id]=true;if(auth?.currentUser)update(ref(db,`user
 const EGG_Q=[];let EGG_OPEN=false;
 function eggFound(id){
   if(!EGGS[id])return;
+  if(eggHave(id)&&id==="marc5us"){xEggShow();return}
   if(eggHave(id))return toast(`${EGGS[id].ic} Schon gefunden: ${EGGS[id].name}`);
   eggSave(id);
   EGG_Q.push(id);
@@ -3398,23 +3399,23 @@ const XEGG=String.raw`               ++++-------.................-------........
 | $$ | $$ | $$ /$$__  $$| $$      | $$       /$$  \ $$| $$  | $$ \____  $$
 | $$ | $$ | $$|  $$$$$$$| $$      |  $$$$$$$|  $$$$$$/|  $$$$$$/ /$$$$$$$/
 |__/ |__/ |__/ \_______/|__/       \_______/ \______/  \______/ |_______/`;
-const XEGG_CSS=`#xegg{position:fixed;inset:0;z-index:99999;background:rgba(3,6,18,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));box-sizing:border-box;cursor:pointer;overflow:hidden}
-.xeggBox{max-width:100%;color:#7dd3fc;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.2;white-space:pre;text-shadow:0 0 6px rgba(125,211,252,.5)}
-.xeggLn{display:block;opacity:0;animation:xeggIn .6s cubic-bezier(.2,.8,.3,1) both calc(var(--i)*35ms),xeggWave 3.4s ease-in-out infinite calc(.6s + var(--i)*70ms)}
-.xeggHint{margin-top:16px;color:#94a3b8;font:13px system-ui,sans-serif;animation:xeggWave 2s ease-in-out infinite}
-@keyframes xeggIn{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
-@keyframes xeggWave{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px) translateX(2px)}}`;
+const XEGG_CSS=`#xegg{position:fixed;inset:0;z-index:99999;background:#030612;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:max(12px,env(safe-area-inset-top,0px)) 12px max(12px,env(safe-area-inset-bottom,0px));box-sizing:border-box;cursor:pointer;overflow:hidden}
+.xegg-art{margin:0;color:#7dd3fc;font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.2;white-space:pre;text-shadow:0 0 8px rgba(125,211,252,.55);clip-path:inset(0 0 100% 0);animation:xeggReveal .9s ease-out forwards,xeggFloat 4s ease-in-out infinite}
+.xegg-art.b{animation-delay:1.1s,2s}
+.xeggHint{color:#94a3b8;font:13px system-ui,sans-serif;animation:xeggFloat 2.4s ease-in-out infinite}
+@keyframes xeggReveal{to{clip-path:inset(0 0 0 0)}}
+@keyframes xeggFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}`;
 function xEggShow(done){
   if(document.getElementById("xegg")){if(done)done();return}
   if(!document.getElementById("xeggCss")){const s=document.createElement("style");s.id="xeggCss";s.textContent=XEGG_CSS;document.head.appendChild(s)}
-  const lines=XEGG.split("\n");
-  const maxw=Math.max(...lines.map(l=>l.length));
+  const parts=XEGG.split("\n\n");
+  const all=parts.join("\n").split("\n");
+  const maxw=Math.max(...all.map(l=>l.length));
+  const fs=`min(12px, calc((100vw - 32px) / ${(maxw*0.62).toFixed(1)}), calc((100vh - 150px) / ${(all.length*1.2).toFixed(1)}))`;
   const o=document.createElement("div");o.id="xegg";
-  const box=document.createElement("div");box.className="xeggBox";
-  box.style.fontSize=`min(12px, calc((100vw - 40px) / ${(maxw*0.6).toFixed(1)}), calc((100vh - 90px) / ${(lines.length*1.2).toFixed(1)}))`;
-  lines.forEach((ln,i)=>{const s=document.createElement("span");s.className="xeggLn";s.style.setProperty("--i",i);s.textContent=ln||" ";box.appendChild(s)});
+  parts.forEach((txt,i)=>{const pre=document.createElement("pre");pre.className="xegg-art"+(i?" b":"");pre.style.fontSize=fs;pre.textContent=txt;o.appendChild(pre)});
   const hint=document.createElement("div");hint.className="xeggHint";hint.textContent="Tippen zum Schließen";
-  o.appendChild(box);o.appendChild(hint);
+  o.appendChild(hint);
   o.addEventListener("click",()=>{o.remove();if(done)done()});
   document.body.appendChild(o);
 }
